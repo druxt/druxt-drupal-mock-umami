@@ -2,6 +2,7 @@ const fs = require('fs')
 const path = require('path')
 
 const r = (...parts) => path.resolve(__dirname, ...parts)
+const slashes = (file) => file.split(path.sep).join('/')
 
 /**
  * DruxtThemeUmami: the Umami demo as a Druxt theme for a Nuxt 2 site.
@@ -45,21 +46,22 @@ module.exports = function DruxtThemeUmamiModule() {
   // name, the site's or the theme's, so a theme wrapper that extends another
   // extends the site's override where there is one. One module per name,
   // under the build directory, rewritten whenever a component file is added
-  // or removed.
+  // or removed. A name first seen while Nuxt runs gets its module then.
   const wrappersDir = path.join(options.buildDir, 'druxt-theme-umami')
   const resolved = {}
-  let templated = false
+  const templated = new Set()
   this.nuxt.hook('components:extend', (components) => {
     for (const { pascalName, filePath } of components) {
       resolved[pascalName] = filePath
     }
-    if (templated) return
-    templated = true
     for (const name of Object.keys(resolved)) {
+      if (templated.has(name)) continue
+      templated.add(name)
       this.addTemplate({
         src: r('templates/wrapper.js'),
         fileName: `druxt-theme-umami/${name}.js`,
-        options: { name, source: () => path.relative(wrappersDir, resolved[name]) },
+        // An import's path has forward slashes, on Windows too.
+        options: { name, source: () => slashes(path.relative(wrappersDir, resolved[name])) },
       })
     }
   })
