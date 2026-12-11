@@ -25,14 +25,24 @@ img { width: 220px; height: 166px; }
 <img src="${image}" alt="Druxt">
 <p>Starting the mock Drupal...</p>
 <script>
-// Asks for this address until something other than this page answers, then
-// loads it. While the port changes hands nothing answers, and the page stays.
+// Asks for this address until Nuxt answers with something to show, then
+// loads it. Nothing answers while the port changes hands, a preview may
+// answer for the port with a page of its own, and Nuxt's loading screen is
+// blank until its build reports progress. Through all of those this page
+// stays.
+const ready = (html) =>
+  html.includes('window.__NUXT__') ||
+  (html.includes('nuxt_loading_screen') && !html.includes('"states":[]'))
 setInterval(async () => {
+  let html = ''
   try {
     const response = await fetch(location.href, { cache: 'no-store' })
-    if (!response.headers.has('x-holding')) location.reload()
+    if (response.headers.has('x-holding')) return
+    html = await response.text()
   } catch {}
-}, 1000)
+  if (ready(html)) location.reload()
+  else document.querySelector('p').textContent = 'Starting Nuxt...'
+}, 500)
 </script>
 </body>
 </html>
