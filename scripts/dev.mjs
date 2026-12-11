@@ -29,7 +29,14 @@ const ready = async () => {
 const nuxtArgs = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', '--port', '3000']
 // The site's port opens before the mock's, so a preview that shows the first
 // port to open shows the loading page, not the mock's "not found".
-const release = nuxtArgs[0] === 'dev' ? await hold(3000) : async () => {}
+// It holds the port Nuxt is given, 3000 when the arguments name none. A port
+// that cannot be held is left alone, and the demo starts without the page.
+const named = nuxtArgs.findIndex((arg) => arg === '--port' || arg === '-p')
+const port = Number(
+  named >= 0 ? nuxtArgs[named + 1] : nuxtArgs.find((arg) => arg.startsWith('--port='))?.slice(7) || 3000
+)
+const release =
+  nuxtArgs[0] === 'dev' && Number.isInteger(port) ? await hold(port).catch(() => async () => {}) : async () => {}
 
 // The stock preset records released modules only. This overlay records the
 // two language-routing patches Druxt needs, so /es paths resolve.

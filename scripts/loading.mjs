@@ -47,7 +47,9 @@ export const hold = (port) =>
         () =>
           new Promise((done) => {
             server.close(() => done())
-            server.closeAllConnections()
+            // Node 18.2 and later. Before it, the port is freed once each
+            // connection ends, which `Connection: close` makes prompt.
+            server.closeAllConnections?.()
           })
       )
     )
