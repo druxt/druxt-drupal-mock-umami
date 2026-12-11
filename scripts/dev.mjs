@@ -49,9 +49,12 @@ children.push(
 await ready()
 await release()
 // Nuxt 2's webpack 4 needs the legacy OpenSSL provider on Node 17 and later.
+// On StackBlitz the terminal starts narrow, and Nuxt's log lines are cut to
+// that width for good, so it logs plain lines there, as it does in CI.
 children.push(
   run('npx', ['nuxt', ...nuxtArgs], {
     NODE_OPTIONS: [process.env.NODE_OPTIONS, '--openssl-legacy-provider'].filter(Boolean).join(' '),
+    ...(process.versions.webcontainer ? { CI: 'true' } : {}),
   })
 )
 for (const child of children) child.on('exit', stop)
