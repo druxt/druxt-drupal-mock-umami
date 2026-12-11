@@ -1,6 +1,12 @@
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
+
 // The mock's address inside the sandbox. The browser never sees it: every
 // Drupal request goes through this site's own origin, proxied below.
 const backend = 'http://127.0.0.1:3005'
+
+// The Druxt logo, for the screen Nuxt shows while it builds.
+const logo = readFileSync(resolve(__dirname, 'static/druxt.svg'))
 
 // No pages/ directory: druxt-router's catch-all route renders every path, and
 // the Umami layout's main content block renders that route, as the Umami demo
@@ -8,6 +14,13 @@ const backend = 'http://127.0.0.1:3005'
 export default {
   target: 'server',
   telemetry: false,
+  // Nuxt's loading screen, with the Druxt logo and its colours.
+  build: {
+    loadingScreen: {
+      image: `data:image/svg+xml;base64,${logo.toString('base64')}`,
+      colors: { client: '#108775', modern: '#108775', server: '#3498DB' },
+    },
+  },
   // druxt-ui-mami brings the Umami theme and its Umami* components; this
   // site's own layouts, in layouts/, replace DruxtSite's.
   modules: ['druxt-site', 'druxt-ui-mami'],
