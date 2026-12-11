@@ -15,7 +15,6 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="2">
 <title>Starting the demo</title>
 <style>
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; color: #5e6b7a; font: 16px/1.5 system-ui, sans-serif; }
@@ -25,6 +24,16 @@ img { width: 220px; height: 166px; }
 <body>
 <img src="${image}" alt="Druxt">
 <p>Starting the mock Drupal...</p>
+<script>
+// Asks for this address until something other than this page answers, then
+// loads it. While the port changes hands nothing answers, and the page stays.
+setInterval(async () => {
+  try {
+    const response = await fetch(location.href, { cache: 'no-store' })
+    if (!response.headers.has('x-holding')) location.reload()
+  } catch {}
+}, 1000)
+</script>
 </body>
 </html>
 `
@@ -38,8 +47,19 @@ img { width: 220px; height: 166px; }
 export const hold = (port) =>
   new Promise((resolve, reject) => {
     const server = createServer((request, response) => {
-      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'close' })
+      response.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        Connection: 'close',
+        'X-Holding': '1',
+      })
       response.end(page)
+    })
+    // Every connection, so one that never sent a request is closed too.
+    const sockets = new Set()
+    server.on('connection', (socket) => {
+      sockets.add(socket)
+      socket.once('close', () => sockets.delete(socket))
     })
     server.once('error', reject)
     server.listen(port, () =>
@@ -47,9 +67,7 @@ export const hold = (port) =>
         () =>
           new Promise((done) => {
             server.close(() => done())
-            // Node 18.2 and later. Before it, the port is freed once each
-            // connection ends, which `Connection: close` makes prompt.
-            server.closeAllConnections?.()
+            for (const socket of sockets) socket.destroy()
           })
       )
     )

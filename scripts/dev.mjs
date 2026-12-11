@@ -35,8 +35,9 @@ const named = nuxtArgs.findIndex((arg) => arg === '--port' || arg === '-p')
 const port = Number(
   named >= 0 ? nuxtArgs[named + 1] : nuxtArgs.find((arg) => arg.startsWith('--port='))?.slice(7) || 3000
 )
-const release =
-  nuxtArgs[0] === 'dev' && Number.isInteger(port) ? await hold(port).catch(() => async () => {}) : async () => {}
+// Nuxt takes arguments that begin with an option as its dev command.
+const dev = nuxtArgs[0] === 'dev' || nuxtArgs[0].startsWith('-')
+const release = dev && Number.isInteger(port) ? await hold(port).catch(() => async () => {}) : async () => {}
 
 // The stock preset records released modules only. This overlay records the
 // two language-routing patches Druxt needs, so /es paths resolve.
