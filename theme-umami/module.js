@@ -69,14 +69,21 @@ module.exports = function DruxtThemeUmamiModule() {
     config.resolve.alias['#wrappers'] = wrappersDir
   })
 
-  // The layouts, unless the site has its own of the same name.
+  // The layouts, unless the site has its own of the same name, or has
+  // configured one. DruxtSite's default layout, which it adds for a site with
+  // no layouts of its own, is the one this theme replaces.
   const siteLayouts = path.resolve(options.srcDir, options.dir.layouts)
   const siteHas = (name) =>
     ['vue', 'js', 'ts'].some((ext) => fs.existsSync(path.join(siteLayouts, `${name}.${ext}`)))
-  if (!siteHas('default')) {
+  const fromDruxtSite = (layout) =>
+    options.build.templates.some(
+      ({ src, dst }) => `./${dst}` === layout && slashes(String(src)).includes('/druxt-site/')
+    )
+  const configured = options.layouts.default
+  if (!siteHas('default') && (!configured || fromDruxtSite(configured))) {
     options.layouts.default = r('layouts/default.vue')
   }
-  if (!siteHas('error')) {
+  if (!siteHas('error') && !options.ErrorPage) {
     options.ErrorPage = r('layouts/error.vue')
   }
 
