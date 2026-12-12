@@ -1,9 +1,11 @@
-// The page the preview shows before Nuxt is listening: Nuxt's own loading
-// screen, with the Druxt logo, takes over once the build starts. StackBlitz
-// previews the first port a project opens, so this holds the site's port
-// while the mock starts.
+// The page the preview shows until Nuxt has something to show. StackBlitz
+// previews the first port a project opens, and loads it again when the port
+// closes and opens, so this server takes the site's port first and keeps it:
+// it answers with the loading page while the mock and Nuxt start, and passes
+// every request to Nuxt, on a port of its own, from then on.
 import { readFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, request as ask } from 'node:http'
+import { connect } from 'node:net'
 
 const logo = readFileSync(new URL('../static/druxt.svg', import.meta.url))
 
@@ -23,52 +25,126 @@ img { width: 220px; height: 166px; }
 </head>
 <body>
 <img src="${image}" alt="Druxt">
-<p>Starting the mock Drupal...</p>
+<p></p>
 <script>
-// Asks for this address until something other than this page answers, then
-// loads it. While the port changes hands nothing answers, and the page stays.
+// Asks for this address until the answer is no longer this page, then loads
+// it. Until then the answer carries the line to show. A failed request
+// changes nothing: the page stays.
 setInterval(async () => {
   try {
     const response = await fetch(location.href, { cache: 'no-store' })
-    if (!response.headers.has('x-holding')) location.reload()
+    const line = response.headers.get('x-holding')
+    if (line === null) location.reload()
+    else document.querySelector('p').textContent = decodeURIComponent(line)
   } catch {}
-}, 1000)
+}, 500)
 </script>
 </body>
 </html>
 `
 
 /**
- * Serves the loading page on a port, for every path.
+ * Whether a page from Nuxt is worth showing: the site itself, or Nuxt's
+ * loading screen once its build has progress or an error to report. Before
+ * that the loading screen is an empty page.
  *
- * @param {number} port - The port to hold.
- * @returns {Promise<() => Promise<void>>} A function that frees the port.
+ * @param {string} html - The page Nuxt answered with.
+ * @returns {boolean} True when the page has something to show.
  */
-export const hold = (port) =>
+const worthShowing = (html) =>
+  html.includes('window.__NUXT__') ||
+  (html.includes('nuxt_loading_screen') &&
+    (!html.includes('"states":[]') || html.includes('"hasErrors":true') || html.includes('"error":{')))
+
+/**
+ * Finds a port on this machine that nothing is listening on.
+ *
+ * @param {number} from - The first port to try.
+ * @param {number[]} [taken] - Ports to pass over, as they are spoken for.
+ * @returns {Promise<number|null>} The port, or null when the next twenty are all in use.
+ */
+export const spare = async (from, taken = []) => {
+  const free = (port) =>
+    new Promise((resolve) => {
+      const probe = createServer()
+      probe.once('error', () => resolve(false))
+      probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)))
+    })
+  for (let port = from; port < from + 20; port++) {
+    if (!taken.includes(port) && (await free(port))) return port
+  }
+  return null
+}
+
+/**
+ * Serves the loading page on a port, for every path, until Nuxt has
+ * something to show on its own port, and passes every request to Nuxt from
+ * then on.
+ *
+ * @param {object} site - Where the site is.
+ * @param {number} site.port - The port to hold, which the preview shows.
+ * @param {string} site.host - The host to listen on, as Nuxt was given it.
+ * @param {number} site.inner - The port Nuxt listens on, on this machine.
+ * @returns {Promise<{ say: (text: string) => void, watch: () => void }>}
+ *   `say` sets the line under the logo, and `watch` starts asking Nuxt for a
+ *   page worth showing.
+ */
+export const hold = ({ port, host, inner }) =>
   new Promise((resolve, reject) => {
+    const nuxt = { host: '127.0.0.1', port: inner }
+    let line = 'Starting the mock Drupal...'
+    let live = false
     const server = createServer((request, response) => {
-      response.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store',
-        Connection: 'close',
-        'X-Holding': '1',
-      })
-      response.end(page)
-    })
-    // Every connection, so one that never sent a request is closed too.
-    const sockets = new Set()
-    server.on('connection', (socket) => {
-      sockets.add(socket)
-      socket.once('close', () => sockets.delete(socket))
-    })
-    server.once('error', reject)
-    server.listen(port, () =>
-      resolve(
-        () =>
-          new Promise((done) => {
-            server.close(() => done())
-            for (const socket of sockets) socket.destroy()
-          })
+      if (!live) {
+        response.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Holding': encodeURIComponent(line),
+        })
+        return response.end(page.replace('<p></p>', `<p>${line}</p>`))
+      }
+      const upstream = ask(
+        { ...nuxt, method: request.method, path: request.url, headers: request.headers },
+        (answer) => {
+          response.writeHead(answer.statusCode, answer.headers)
+          answer.pipe(response)
+          // An answer cut short ends here too, so the browser sees it fail.
+          answer.on('error', () => response.destroy())
+          answer.on('close', () => answer.complete || response.destroy())
+        }
       )
-    )
+      upstream.on('error', () => {
+        if (!response.headersSent) response.writeHead(502)
+        response.end()
+      })
+      response.on('close', () => upstream.destroy())
+      request.pipe(upstream)
+    })
+    // A connection that changes protocol, as a WebSocket does, goes to Nuxt
+    // byte for byte.
+    server.on('upgrade', (request, socket, head) => {
+      if (!live) return socket.destroy()
+      const upstream = connect(nuxt, () => {
+        const headers = Object.entries(request.headers).map(([name, value]) => `${name}: ${value}\r\n`)
+        upstream.write(`${request.method} ${request.url} HTTP/1.1\r\n${headers.join('')}\r\n`)
+        upstream.write(head)
+        upstream.pipe(socket).pipe(upstream)
+      })
+      upstream.on('error', () => socket.destroy())
+      socket.on('error', () => upstream.destroy())
+    })
+    const watch = () => {
+      const timer = setInterval(async () => {
+        try {
+          const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`)).text()
+          if (live || !worthShowing(html)) return
+          live = true
+          clearInterval(timer)
+          // Nuxt reports its own port, which is not the one to open.
+          console.log(`The demo is at http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`)
+        } catch {}
+      }, 250)
+    }
+    server.once('error', reject)
+    server.listen(port, host, () => resolve({ say: (text) => (line = text), watch }))
   })

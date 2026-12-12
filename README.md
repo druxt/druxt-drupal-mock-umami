@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the mock on port 3005, waits for it to answer, then starts Nuxt on port 3000. Open http://localhost:3000/recipes/borscht-with-pork-ribs, and switch to Spanish at `/es`.
+`npm run dev` starts the mock on port 3005, waits for it to answer, then starts Nuxt. The site is on port 3000, where a loading page answers until Nuxt, behind it on the next free port, has something to show. Open http://localhost:3000/recipes/borscht-with-pork-ribs, and switch to Spanish at `/es`.
 
 The browser never talks to the mock directly. Every Drupal request goes through the site's own origin, proxied to the mock in `nuxt.config.js`, so the same setup works in StackBlitz, where the preview can't reach another port.
 
