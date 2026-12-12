@@ -1,0 +1,28 @@
+{
+  "files": ["**/*.{js,mjs,cjs,vue,json,jsonc,md,yml,yaml}"],
+  "language": "en-GB",
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./.cspell-project-words.txt"
+    }
+  ],
+  "dictionaries": ["project-words", "bash", "misc", "node", "softwareTerms"],
+  "ignorePaths": [
+    ".git/",
+    "**/node_modules/",
+    ".nuxt/",
+    "dist/",
+    "coverage/",
+    "reports/",
+    "vendor/",
+    "overlays/",
+    "package-lock.json",
+    "tools/package-lock.json",
+    "tools/audit-accepted.json",
+    "theme-*/locales/es.js",
+    "*.svg",
+    "*.png"
+  ],
+  "useGitignore": true
+}
