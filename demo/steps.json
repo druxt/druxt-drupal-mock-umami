@@ -1,0 +1,39 @@
+[
+  {
+    "title": "Change every card at once",
+    "body": "The cards on the front page are one Druxt component. Open the file, change the title line to the one below, and save. Every card changes as you save, with no reload.",
+    "file": "theme-umami/components/druxt/entity/Teaser.vue",
+    "find": ":title=\"entity.attributes.title\"",
+    "change": ":title=\"'Fresh: ' + entity.attributes.title\"",
+    "to": "/",
+    "go": "Go to the front page"
+  },
+  {
+    "title": "Change the recipe page",
+    "body": "This file is the site's own version of the recipe page, and it wins over the theme's. Delete the line below and save: the cooking times disappear from every recipe. Undo to bring them back.",
+    "file": "components/druxt/entity/node/recipe/Full.vue",
+    "find": "<UmamiStatGrid :stats=\"stats\" />",
+    "to": "/recipes/borscht-with-pork-ribs",
+    "go": "Go to a recipe"
+  },
+  {
+    "title": "Switch to Spanish",
+    "body": "Drupal holds the content in English and Spanish. The components are the same ones: only the answers from Drupal change.",
+    "to": "/es",
+    "go": "Go to the Spanish site"
+  },
+  {
+    "title": "See what Drupal sends",
+    "body": "There is no Drupal site here. A mock replays the answers a real Drupal gave, and Druxt cannot tell the difference. The link shows the recipes as Drupal's JSON:API sends them. The file shows how the site reaches the mock.",
+    "file": "nuxt.config.js",
+    "find": "'/en/jsonapi': backend",
+    "href": "/en/jsonapi/node/recipe",
+    "go": "Open the recipes as JSON"
+  },
+  {
+    "title": "Replace any part of the theme",
+    "body": "Everything on the page comes from a file in the theme's folder. To change a part, copy its file to the same path under the site's components folder and edit the copy. The recipe page from step 2 was made that way.",
+    "file": "theme-umami/components/druxt/menu/Main.vue",
+    "copy": "components/druxt/menu/Main.vue"
+  }
+]

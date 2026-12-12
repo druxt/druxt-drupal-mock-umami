@@ -1,8 +1,19 @@
 <!--
-  The recipe page. This file overrides druxt-theme-umami's wrapper of the same
-  name, DruxtEntityNodeRecipeFull, which the theme's DruxtEntityNodeRecipeDefault
-  extends by name, so it renders every recipe. Delete it and the theme's own,
-  theme-umami/components/druxt/entity/node/recipe/Full.vue, renders instead.
+  The recipe page.
+
+  TRY IT
+  1. In the site, open any recipe.
+  2. Delete the <UmamiStatGrid /> line below and save. The cooking times go
+     from every recipe, with no reload. Undo to bring them back.
+  3. Add your own HTML anywhere in the template. Each <slot name="field_...">
+     is one of Drupal's fields, drawn the way Drupal's display settings say.
+
+  HOW IT WORKS
+  This file overrides druxt-theme-umami's wrapper of the same name,
+  DruxtEntityNodeRecipeFull, which the theme's DruxtEntityNodeRecipeDefault
+  extends by name, so it renders every recipe. Delete this file and the
+  theme's own, theme-umami/components/druxt/entity/node/recipe/Full.vue,
+  renders instead.
 -->
 <template>
   <UmamiRecipePage>

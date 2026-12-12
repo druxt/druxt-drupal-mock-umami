@@ -39,6 +39,7 @@ runs `npm run dev` in the visitor's browser.
 | ------------------ | ---------------------------------------------------------------------- |
 | `nuxt.config.js`   | The site: Druxt pointed at the mock, the proxy and the theme           |
 | `components/`      | The site's own components, which replace the theme's of the same name  |
+| `DEMO.md`, `demo/` | The first-visit guide, and demo mode: the card of steps in the site    |
 | `theme-*/`         | The Druxt theme, an npm workspace of the root package                  |
 | `scripts/`         | What `npm run dev` runs: the mock, the loading page, then Nuxt         |
 | `overlays/`        | Recorded answers the mock serves over its preset                       |
