@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+# The fast half of CI: every linter, then the unit tests.
+#
+# The dependency audit and the site's build are not here. They need the
+# network or minutes rather than seconds, and a hook that slow gets bypassed
+# with --no-verify until it may as well not exist.
+#
+# The tools are a package of their own, in tools/. Without them the runner
+# says how to install them, and the commit stops.
+set -e
+# Git runs a hook with GIT_DIR and GIT_INDEX_FILE set, and they point every git
+# command at this repository, whatever directory it is given. The tests make
+# repositories of their own, so the variables go before anything runs.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+node tools/run.mjs lint
+node tools/run.mjs test
