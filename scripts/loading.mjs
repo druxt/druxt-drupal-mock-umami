@@ -51,10 +51,12 @@ setInterval(async () => {
  * @param {string} html - The page Nuxt answered with.
  * @returns {boolean} True when the page has something to show.
  */
-const worthShowing = (html) =>
+export const worthShowing = (html) =>
   html.includes('window.__NUXT__') ||
   (html.includes('nuxt_loading_screen') &&
-    (!html.includes('"states":[]') || html.includes('"hasErrors":true') || html.includes('"error":{')))
+    (!html.includes('"states":[]') ||
+      html.includes('"hasErrors":true') ||
+      html.includes('"error":{')))
 
 /**
  * Finds a port on this machine that nothing is listening on.
@@ -85,9 +87,9 @@ export const spare = async (from, taken = []) => {
  * @param {number} site.port - The port to hold, which the preview shows.
  * @param {string} site.host - The host to listen on, as Nuxt was given it.
  * @param {number} site.inner - The port Nuxt listens on, on this machine.
- * @returns {Promise<{ say: (text: string) => void, watch: () => void }>}
- *   `say` sets the line under the logo, and `watch` starts asking Nuxt for a
- *   page worth showing.
+ * @returns {Promise<{ say: (text: string) => void, watch: () => void, close: () => void }>}
+ *   `say` sets the line under the logo, `watch` starts asking Nuxt for a
+ *   page worth showing, and `close` gives the port back.
  */
 export const hold = ({ port, host, inner }) =>
   new Promise((resolve, reject) => {
@@ -125,7 +127,9 @@ export const hold = ({ port, host, inner }) =>
     server.on('upgrade', (request, socket, head) => {
       if (!live) return socket.destroy()
       const upstream = connect(nuxt, () => {
-        const headers = Object.entries(request.headers).map(([name, value]) => `${name}: ${value}\r\n`)
+        const headers = Object.entries(request.headers).map(
+          ([name, value]) => `${name}: ${value}\r\n`
+        )
         upstream.write(`${request.method} ${request.url} HTTP/1.1\r\n${headers.join('')}\r\n`)
         upstream.write(head)
         upstream.pipe(socket).pipe(upstream)
@@ -133,18 +137,26 @@ export const hold = ({ port, host, inner }) =>
       upstream.on('error', () => socket.destroy())
       socket.on('error', () => upstream.destroy())
     })
+    let timer
     const watch = () => {
-      const timer = setInterval(async () => {
+      timer = setInterval(async () => {
         try {
           const html = await (await fetch(`http://${nuxt.host}:${nuxt.port}/`)).text()
           if (live || !worthShowing(html)) return
           live = true
           clearInterval(timer)
           // Nuxt reports its own port, which is not the one to open.
-          console.log(`The demo is at http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`)
+          console.log(
+            `The demo is at http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`
+          )
         } catch {}
       }, 250)
     }
+    const close = () => {
+      clearInterval(timer)
+      server.close()
+      server.closeAllConnections()
+    }
     server.once('error', reject)
-    server.listen(port, host, () => resolve({ say: (text) => (line = text), watch }))
+    server.listen(port, host, () => resolve({ say: (text) => (line = text), watch, close }))
   })

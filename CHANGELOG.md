@@ -1,0 +1,32 @@
+# Changelog
+
+Changes to this demo are recorded here. The format is
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- The Druxt repository standard: committed git hooks, Conventional Commits
+  checked by hook and over the merge request range, an attribution check,
+  ESLint, Prettier, cspell, markdownlint, yamllint, knip, a private-host lint
+  and a Renovate policy.
+- A GitLab pipeline running those checks, with gitleaks secret scanning and a
+  canary that proves the scanner still detects, the unit tests with their
+  coverage, and a build of the site from a clean install.
+- Unit tests, with an enforced coverage floor, for the scripts that start the
+  demo, the loading page and the theme's Nuxt module.
+- A dependency audit that fails on a high or critical advisory which is not in
+  the committed list of accepted ones, `tools/audit-accepted.json`.
+- `tools/`, a package of its own for the lint and test tools. The root package
+  stays what a visitor needs, so the demo's install on StackBlitz is unchanged.
+
+### Fixed
+
+- Stopping the demo stops the mock and Nuxt. Each was started through `npx`,
+  which does not pass a signal on, so the mock kept port 3005 after Nuxt exited
+  or after `npm run dev` was sent an interrupt or a terminate signal. Outside
+  StackBlitz each is now started directly, and the script stops both when it
+  is told to stop.
+- A mock that exits while the demo starts ends the demo at once, in place of a
+  minute's wait for an answer.

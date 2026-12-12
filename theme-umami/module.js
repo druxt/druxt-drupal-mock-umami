@@ -96,8 +96,10 @@ module.exports = function DruxtThemeUmamiModule() {
   // layout added to or removed from the site's layouts directory while
   // developing takes effect with no restart.
   this.nuxt.hook('build:templates', ({ templateVars }) => {
-    if (theme.default) templateVars.layouts.default = fromBuild(siteLayout('default') || theme.default)
-    if (theme.error) templateVars.components.ErrorPage = fromBuild(siteLayout('error') || theme.error)
+    if (theme.default)
+      templateVars.layouts.default = fromBuild(siteLayout('default') || theme.default)
+    if (theme.error)
+      templateVars.components.ErrorPage = fromBuild(siteLayout('error') || theme.error)
   })
 
   // The frontend's own words, in English and Spanish.

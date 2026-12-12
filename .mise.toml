@@ -1,0 +1,21 @@
+# The toolchain for working on this repository: one `mise install` provides it.
+# The demo itself runs on Node 18 and later, as package.json says. The lint and
+# test tools in tools/ need this one.
+[tools]
+node = "22"
+
+[tasks.dev]
+description = "Start the mock and the site, on port 3000."
+run = "npm run dev"
+
+[tasks.tools]
+description = "Install the lint and test tools, and enable the git hooks."
+run = "npm run tools:install"
+
+[tasks.test]
+description = "Unit tests, with the coverage floor enforced."
+run = "npm test"
+
+[tasks.lint]
+description = "Every linter that needs no network."
+run = "npm run lint"

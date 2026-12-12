@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the mock on port 3005, waits for it to answer, then starts Nuxt. The site is on port 3000, where a loading page answers until Nuxt, behind it on the next free port, has something to show. Open http://localhost:3000/recipes/borscht-with-pork-ribs, and switch to Spanish at `/es`.
+`npm run dev` starts the mock on port 3005, waits for it to answer, then starts Nuxt. The site is on port 3000, where a loading page answers until Nuxt, behind it on the next free port, has something to show. Open <http://localhost:3000/recipes/borscht-with-pork-ribs>, and switch to Spanish at `/es`.
 
 The browser never talks to the mock directly. Every Drupal request goes through the site's own origin, proxied to the mock in `nuxt.config.js`, so the same setup works in StackBlitz, where the preview can't reach another port.
 
@@ -30,7 +30,7 @@ Start editing in `components/druxt/entity/node/recipe/Full.vue`. Druxt names eac
 - `nuxt.config.js`: Druxt pointed at the mock, with the proxy for JSON:API, the Decoupled Router and Drupal's files, the query settings the theme's components expect, and the theme.
 - `components/druxt/entity/node/recipe/Full.vue`: the site's override of the theme's recipe page.
 - `theme-umami/`: the theme, installed as an npm workspace, so its files are plain files in this repository and in StackBlitz's editor.
-- `scripts/dev.mjs`: starts the mock and Nuxt together.
+- `scripts/dev.mjs`: starts the mock and Nuxt together, and stops both when either stops.
 - `vendor/druxt-ui-mami-0.1.0-62331ca.tgz`: [`druxt-ui-mami`](https://github.com/druxt/druxt-ui-mami), packed from commit `62331ca` on its `0.x` branch. Its README lists the components with their props and slots. It isn't on npm yet, and StackBlitz can't download a tarball from GitHub, so the packed package ships here, and the theme depends on it. To update it, run `npm pack --ignore-scripts` in a checkout of druxt-ui-mami, replace the file and point `theme-umami/package.json` at it.
 - `overlays/language-routing-patches.json.gz`: the preset records Drupal's released modules only. This overlay, from the mock's repository, records the two language-routing patches Druxt relies on, [Decoupled Router #3111456](https://www.drupal.org/i/3111456) and [Druxt #3273228](https://www.drupal.org/i/3273228), so `/es` paths resolve.
 
@@ -39,3 +39,7 @@ The site is read-only. The mock's control routes, for signing in and resetting w
 ## Versions
 
 This branch, `0.x`, runs Druxt 0.x on Nuxt 2. Nuxt 2's webpack 4 needs Node's legacy OpenSSL provider on Node 17 and later, which `scripts/dev.mjs` sets. A Druxt 2.x version follows the 2.0.0 release.
+
+## Contributing
+
+The lint and test tools are not part of the demo's install: they are a package of their own, in `tools/`, so the start on StackBlitz stays as short as it can be. Run `npm run tools:install` to get them, with the git hooks, then `npm test` and `npm run lint`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
