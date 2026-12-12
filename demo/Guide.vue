@@ -6,12 +6,14 @@
 -->
 <template>
   <aside class="demo-guide" :class="{ 'demo-guide--closed': !open }" aria-label="Try this demo">
-    <button v-if="!open" class="demo-guide__tab" type="button" @click="show">Try this demo</button>
+    <button v-if="!open" ref="tab" class="demo-guide__tab" type="button" @click="show">
+      Try this demo
+    </button>
 
     <div v-else class="demo-guide__card">
       <header class="demo-guide__head">
         <strong>Try this demo</strong>
-        <button class="demo-guide__hide" type="button" @click="hide">Hide</button>
+        <button ref="hide" class="demo-guide__hide" type="button" @click="hide">Hide</button>
       </header>
 
       <p class="demo-guide__intro">
@@ -93,13 +95,18 @@ export default {
   },
 
   methods: {
+    // The button that was pressed goes with the view it was in, so focus
+    // moves to the one that takes its place: Hide in the card, and the card's
+    // button once it is hidden.
     show() {
       this.open = true
       this.keep()
+      this.$nextTick(() => this.$refs.hide?.focus())
     },
     hide() {
       this.open = false
       this.keep()
+      this.$nextTick(() => this.$refs.tab?.focus())
     },
     choose(index) {
       this.current = index
