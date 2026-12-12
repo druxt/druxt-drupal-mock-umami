@@ -1,0 +1,213 @@
+---
+name: CI
+
+# The same checks as .gitlab-ci.yml, so a pull request here is held to what a
+# merge request is held to there. Nothing on this side lints this file: the
+# GitLab pipeline runs actionlint over it in return.
+#
+# The site's own install is the root package, which StackBlitz installs for
+# every visitor. The lint and test tools are a package of their own, in tools/,
+# and that is the one these jobs install. Only the build job installs the site.
+#
+# Secret scanning is GitHub's own on this side, so the gitleaks job is GitLab's
+# alone.
+
+on:
+  push:
+    branches: [0.x]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  # One job a linter, as on GitLab, so one failure does not hide the rest.
+  lint:
+    name: lint (${{ matrix.script }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - lint:js
+          - lint:format
+          - lint:md
+          - lint:cspell
+          - lint:knip
+          - lint:private
+          - lint:audit
+          - lint:renovate
+    steps:
+      # Actions are pinned to commit SHAs, not tags. A tag is a mutable
+      # reference to code that runs with this repository's credentials.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/package-lock.json
+
+      # corepack reads the packageManager field, so the npm the lock files
+      # were written by is the one that installs them.
+      - run: corepack enable npm && corepack prepare --activate
+
+      - run: npm ci --prefix tools
+
+      # knip reads what is installed to tell a dependency from a file, so the
+      # site's packages are installed too, without their scripts.
+      - if: matrix.script == 'lint:knip'
+        run: npm ci --ignore-scripts
+
+      - run: npm run ${{ matrix.script }}
+
+  # The tools reach nobody but a contributor, so their audit reports and does
+  # not block.
+  audit-tools:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - run: npm audit --prefix tools --audit-level=high
+
+  # The pull request's own commits. This repository squash-merges, so a prose
+  # title becomes the commit subject and breaks the next push to the target.
+  commit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - run: npm ci --prefix tools
+
+      # The pull request's head, not the merge commit GitHub checks out.
+      - env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm run lint:commit -- --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+  # The work is the author's. No commit, pull request description or tracked
+  # file may credit an AI tool as author, co-author or generator.
+  attribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - env:
+          ATTRIBUTION_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          MERGE_REQUEST_DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: bash .gitlab/scripts/check-attribution.sh
+
+  # JSON that parses, shell scripts and hooks that shellcheck passes, and
+  # pipelines that yamllint passes.
+  files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate JSON
+        run: |
+          rc=0; count=0
+          while IFS= read -r -d '' f; do
+            count=$((count + 1))
+            if python3 -m json.tool "$f" > /dev/null 2>&1; then echo "  [PASS] $f"; else echo "  [FAIL] $f"; rc=1; fi
+          done < <(find . -name '*.json' -not -path './.git/*' -not -path '*/node_modules/*' -print0)
+          echo "--- $count JSON file(s) checked ---"
+          exit "$rc"
+
+      - name: Lint shell
+        if: ${{ !cancelled() }}
+        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/*
+
+      - name: Lint YAML
+        if: ${{ !cancelled() }}
+        run: |
+          pipx run yamllint -d "{extends: default, rules: {line-length: {max: 200, level: warning}, comments: {min-spaces-from-content: 1}}}" .gitlab-ci.yml .github/workflows/
+
+  # The scripts that start the demo, the theme's Nuxt module and the tools. None
+  # of them needs the site installed. The coverage floor in tools/jest.config.cjs
+  # is what fails here.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - run: npm ci --prefix tools
+
+      - run: npm test -- --ci
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          path: |
+            reports/
+            coverage/
+
+  # The install every visitor gets, then the site built against the mock: the
+  # one job that proves the demo itself still starts from a clean checkout.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: corepack enable npm && corepack prepare --activate
+
+      - name: Install the site as a visitor does
+        run: npm ci
+
+      - name: Build the site against the mock
+        run: npm run build

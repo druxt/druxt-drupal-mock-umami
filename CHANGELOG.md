@@ -14,6 +14,9 @@ Changes to this demo are recorded here. The format is
 - A GitLab pipeline running those checks, with gitleaks secret scanning and a
   canary that proves the scanner still detects, the unit tests with their
   coverage, and a build of the site from a clean install.
+- A GitHub Actions workflow running the same checks on pull requests, with
+  actionlint over it in the GitLab pipeline. Secret scanning on GitHub is
+  GitHub's own.
 - Unit tests, with an enforced coverage floor, for the scripts that start the
   demo, the loading page and the theme's Nuxt module.
 - A dependency audit that fails on a high or critical advisory which is not in

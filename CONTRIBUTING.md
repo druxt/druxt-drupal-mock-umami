@@ -1,8 +1,8 @@
 # Contributing
 
 This demo follows the Druxt repository standard. The checks below run in the
-git hooks and in the pipeline, so a change that passes locally passes in
-review.
+git hooks and in CI, on GitLab and on GitHub, so a change that passes locally
+passes in review.
 
 ## Two installs
 
