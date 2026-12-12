@@ -14,19 +14,42 @@
 // file passes its own scan.
 const tools =
   'claude|anthropic|copilot|chatgpt|openai|gemini|codex|cursor|aider|devin|windsurf|opencode|glm'
+// Of those, the ones a co-author trailer names as a whole word. Two are also
+// people's given names, so a trailer has to give the assistant itself: the
+// name alone, or followed by a product or model word, and not a surname.
+const makers = 'anthropic|copilot|chatgpt|openai|gemini|codex|cursor|aider|windsurf|opencode|glm'
+const given = 'claude|devin'
+const model = 'code|ai|opus|sonnet|haiku|fable|mythos|[0-9][0-9.]*'
 const attribution = new RegExp(
   [
-    'co-authored' + `-by:.*(${tools})`,
+    'co-authored' +
+      `-by:(.*\\b(${makers})\\b|\\s*(${given})([\\s-]+(${model}))*\\s*(<|$)|.*devin-ai)`,
     `generated (with|by).*(${tools}|\\bai\\b)`,
     'claude-' + 'session:',
     'claude\\.ai/code/session',
     'noreply' + '@anthropic\\.com',
   ].join('|'),
-  'i'
+  'im'
 )
+
+// The messages commitlint leaves unchecked by default: a merge, a revert, a
+// fixup and the like. Its own list is turned off below, because it is applied
+// before any rule runs, and an ignored message would carry an attribution
+// past the hook. These are ignored only when they have none.
+const unchecked = [
+  /^(Merge|Merged|Automatic merge|Auto-merged) /,
+  /^(R|r)evert /,
+  /^(fixup|squash|amend)!/,
+  /^Initial commit/,
+  /^v?\d+\.\d+\.\d+/,
+]
 
 module.exports = {
   extends: [require.resolve('@commitlint/config-conventional')],
+  defaultIgnores: false,
+  ignores: [
+    (message) => unchecked.some((shape) => shape.test(message)) && !attribution.test(message),
+  ],
   plugins: [
     {
       rules: {

@@ -24,6 +24,10 @@ describe('findPrivateRefs', () => {
     ['http://172.16.4.1/ and http://172.31.255.254/', '172.16.4.1'],
     ['http://[fd12:3456:789a::1]:3000/', 'fd12:3456:789a::1'],
     ['http://[fe80::1]/', 'fe80::1'],
+    ['http://[fd00::]/', 'fd00::'],
+    ['http://[fe80::]/', 'fe80::'],
+    ['HTTPS://forge.local/path', 'forge.local'],
+    ['Http://10.0.0.12/', '10.0.0.12'],
   ])('finds the private host in %s', (text, host) => {
     expect(hosts(text)).toContain(host)
   })

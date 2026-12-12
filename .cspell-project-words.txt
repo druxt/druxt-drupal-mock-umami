@@ -3,6 +3,7 @@ commitlint
 druxt
 druxtjs
 enolock
+gpgsign
 información
 knip
 koalaman

@@ -41,10 +41,16 @@ fi
 
 # Tool names that must not appear as an author, co-author or generator.
 tools='claude|anthropic|copilot|chatgpt|openai|gemini|codex|cursor|aider|devin|windsurf|opencode|glm'
+# Of those, the ones a co-author trailer names as a whole word. Two are also
+# people's given names, so a trailer has to give the assistant itself: the
+# name alone, or followed by a product or model word, and not a surname.
+makers='anthropic|copilot|chatgpt|openai|gemini|codex|cursor|aider|windsurf|opencode|glm'
+given='claude|devin'
+model='code|ai|opus|sonnet|haiku|fable|mythos|[0-9][0-9.]*'
 
 # Each alternative in pieces: the trailer key, the footer, the session link
 # and the noreply address are the four shapes seen in practice.
-trailer='co-authored'"-by:.*(${tools})"
+trailer='co-authored'"-by:(.*\\b(${makers})\\b|[[:space:]]*(${given})([[:space:]-]+(${model}))*[[:space:]]*(<|\$)|.*devin-ai)"
 footer="generated (with|by).*(${tools}|\\bai\\b)"
 session='claude-'"session:|claude\\.ai/code/session"
 address='noreply'"@anthropic\\.com"
@@ -120,7 +126,9 @@ if [ "$files_only" -eq 0 ]; then
       description="$CI_MERGE_REQUEST_DESCRIPTION"
       have_description=1
       if [ "${#description}" -ge 2700 ]; then
-        echo "[WARN] CI_MERGE_REQUEST_DESCRIPTION is cut at 2700 characters; set GITLAB_API_TOKEN so the full description is read." >&2
+        echo "[ERROR] CI_MERGE_REQUEST_DESCRIPTION is cut at 2700 characters, so the rest of the description cannot be checked." >&2
+        echo "        Set GITLAB_API_TOKEN so the full description is read, or shorten the description." >&2
+        exit 2
       fi
     elif [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
       echo "[ERROR] merge request pipeline, but the description is not available." >&2

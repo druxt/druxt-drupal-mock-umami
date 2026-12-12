@@ -132,7 +132,12 @@ export const together = ({ process: host = process } = {}) => {
   const end = () => {
     for (const child of children) child.kill()
   }
+  // The first reason to stop decides the exit code. Stopping ends the others
+  // by signal, and their exits must not change it.
+  let stopping = false
   const stop = (code) => {
+    if (stopping) return
+    stopping = true
     end()
     host.exit(code ?? 0)
   }
@@ -142,7 +147,8 @@ export const together = ({ process: host = process } = {}) => {
   return {
     add: (child) => {
       children.push(child)
-      child.on('exit', stop)
+      // One that a signal ended, before anything asked it to stop, failed.
+      child.on('exit', (code, signal) => stop(code ?? (signal ? 1 : 0)))
       return child
     },
     stop,

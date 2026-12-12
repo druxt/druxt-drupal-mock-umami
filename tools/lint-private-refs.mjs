@@ -38,7 +38,7 @@ const PRIVATE_HOST = [
  * instead of the host would let the whole URL through.
  */
 const URL_HOST =
-  /(?:[a-z][a-z0-9+.-]*:\/\/(?:[^/@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:]+\]|[A-Za-z0-9._-]+)/g
+  /(?:[a-z][a-z0-9+.-]*:\/\/(?:[^/@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:]+\]|[A-Za-z0-9._-]+)/gi
 
 /**
  * Every private host a text refers to, with the line it is on.
@@ -50,7 +50,9 @@ export function findPrivateRefs(text) {
   const found = []
   text.split('\n').forEach((line, index) => {
     for (const match of line.matchAll(URL_HOST)) {
-      const host = match[1].replace(/^\[|\]$/g, '').replace(/[.:]+$/, '')
+      // A bracketed address is whole as written, colons at its end included.
+      // Any other host may have the sentence's punctuation after it.
+      const host = match[1].startsWith('[') ? match[1].slice(1, -1) : match[1].replace(/[.:]+$/, '')
       if (ALLOWED.some((pattern) => pattern.test(host))) continue
       if (PRIVATE_HOST.some((pattern) => pattern.test(host))) {
         found.push({ line: index + 1, host })

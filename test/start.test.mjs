@@ -207,12 +207,21 @@ describe('together', () => {
     expect(fake.codes).toEqual([3])
   })
 
-  test('exits with 0 when the one that exits was stopped by a signal', () => {
+  test('fails when a signal ends one before anything asked it to stop', () => {
     const fake = host()
     const group = together({ process: fake })
     const [mock, nuxt] = [group.add(child()), group.add(child())]
-    mock.emit('exit', null, 'SIGTERM')
+    mock.emit('exit', null, 'SIGKILL')
     expect(nuxt.killed).toBe(1)
+    expect(fake.codes).toEqual([1])
+  })
+
+  test('keeps its first exit code when stopping ends the others by signal', () => {
+    const fake = host()
+    const group = together({ process: fake })
+    const [mock, nuxt] = [group.add(child()), group.add(child())]
+    nuxt.emit('exit', 0, null)
+    mock.emit('exit', null, 'SIGTERM')
     expect(fake.codes).toEqual([0])
   })
 
@@ -243,9 +252,12 @@ describe('together', () => {
     const group = together({ process: fake })
     const one = group.add(child())
     group.stop()
-    group.stop(2)
-    expect(one.killed).toBe(2)
-    expect(fake.codes).toEqual([0, 2])
+    one.emit('exit', null, 'SIGTERM')
+    expect(one.killed).toBe(1)
+    expect(fake.codes).toEqual([0])
+    const other = host()
+    together({ process: other }).stop(2)
+    expect(other.codes).toEqual([2])
   })
 
   test('acts for this process unless given another', () => {
@@ -307,7 +319,8 @@ describe('the processes of a real group', () => {
     const { parent, exited, pids } = await start()
     started.push(parent.pid, ...pids)
     process.kill(pids[1], 'SIGTERM')
-    expect(await exited).toEqual({ code: 0, signal: null })
+    // One of them ended by a signal nobody here sent: the demo failed.
+    expect(await exited).toEqual({ code: 1, signal: null })
     expect(await gone(pids)).toBe(true)
   })
 })
