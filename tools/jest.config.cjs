@@ -18,6 +18,7 @@ module.exports = {
   collectCoverageFrom: [
     '<rootDir>/scripts/**/*.mjs',
     '<rootDir>/theme-*/module.js',
+    '<rootDir>/demo/module.js',
     '<rootDir>/tools/*.mjs',
     '!<rootDir>/scripts/dev.mjs',
     '!<rootDir>/tools/hooks-install.mjs',

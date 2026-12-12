@@ -1,0 +1,120 @@
+# Welcome to the Druxt demo
+
+This is a whole website, running in your browser. Nothing is installed on
+your computer, and nothing you change here is saved anywhere else. Break it
+as much as you like: reload the page to start again.
+
+The site is the Umami food magazine, Drupal's own demo. Druxt draws every
+page from what Drupal sends, using Vue components you can edit.
+
+Reading tip: this file reads fine as it is. For a formatted view, press the
+"Open Preview to the Side" button at the top right of the editor.
+
+## How the screen is laid out
+
+- On the left, the files. This is the code of the site.
+- On the right, the site itself, live.
+- At the bottom, the terminal, where the site was started.
+
+The first start takes a minute or two. When the food magazine appears on the
+right, you are ready. A green "Try this demo" card sits in its corner with
+the same steps as below.
+
+## Five things to try
+
+Each step names a file. Click it in the file list on the left to open it.
+Save with Ctrl+S, or Cmd+S on a Mac. The site on the right follows.
+
+### 1. Change every card at once
+
+Open: theme-umami/components/druxt/entity/Teaser.vue
+
+Near the top, find this line:
+
+    :title="entity.attributes.title"
+
+Change it to:
+
+    :title="'Fresh: ' + entity.attributes.title"
+
+Save. Every card on the front page now starts with "Fresh:". One component
+draws them all, and the page did not reload.
+
+### 2. Change the recipe page
+
+In the site on the right, click any recipe.
+
+Open: components/druxt/entity/node/recipe/Full.vue
+
+Find this line and delete it:
+
+    <UmamiStatGrid :stats="stats" />
+
+Save. The cooking times are gone from every recipe. Undo to bring them back.
+
+This file is the site's own version of the recipe page. The theme has one
+too, and the site's wins.
+
+### 3. Switch to Spanish
+
+In the site on the right, use the language switch at the top of the page.
+Or, in the site's address bar, replace everything after the site's address
+with:
+
+    /es
+
+The components are the same ones. Only what Drupal sends has changed.
+
+### 4. See what Drupal sends
+
+There is no Drupal site here. A mock replays the answers a real Drupal gave,
+and Druxt cannot tell the difference.
+
+Open: nuxt.config.js
+
+The "proxy" section near the end sends the site's Drupal requests to the
+mock, with lines such as this one:
+
+    '/en/jsonapi': backend
+
+To see one of those answers, replace everything after the site's address
+with:
+
+    /en/jsonapi/node/recipe
+
+### 5. Replace any part of the theme
+
+Everything on the page comes from a file in theme-umami/components.
+
+To change a part, copy its file to the same path under components, then edit
+the copy. For example, copy
+
+    theme-umami/components/druxt/menu/Main.vue
+
+to
+
+    components/druxt/menu/Main.vue
+
+and the site uses your copy for the main menu. The recipe page in step 2 was
+made the same way.
+
+## Turning the guide off
+
+The green card is "demo mode". To hide it for now, press Hide on the card.
+
+To turn it off, open nuxt.config.js and change
+
+    demo: true,
+
+to
+
+    demo: false,
+
+To remove it for good, delete that line, remove '~/demo/module' from the
+modules line above it, and delete the demo folder.
+
+## Where to go next
+
+- The Druxt documentation: <https://druxtjs.org>
+- This demo's code: <https://github.com/druxt/druxt-drupal-mock-umami>
+- README.md, in the file list, explains how the demo is built.
