@@ -57,8 +57,11 @@ too, and the site's wins.
 
 ### 3. Switch to Spanish
 
-In the site on the right, add /es to the end of the address, or use the
-language switch at the top of the page.
+In the site on the right, use the language switch at the top of the page.
+Or, in the site's address bar, replace everything after the site's address
+with:
+
+    /es
 
 The components are the same ones. Only what Drupal sends has changed.
 
@@ -74,7 +77,8 @@ mock, with lines such as this one:
 
     '/en/jsonapi': backend
 
-To see one of those answers, add this to the end of the site's address:
+To see one of those answers, replace everything after the site's address
+with:
 
     /en/jsonapi/node/recipe
 
