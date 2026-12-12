@@ -7,6 +7,11 @@ Changes to this demo are recorded here. The format is
 
 ### Added
 
+- A guide for a first visit. `DEMO.md` welcomes a reader and gives five things
+  to try, in plain text that reads well unrendered, and StackBlitz opens on it.
+  Demo mode puts the same steps on a "Try this demo" card in the corner of the
+  site, and `demo: false` in `nuxt.config.js` turns it off. The two components
+  the steps start with say what to try in a comment at the top.
 - The Druxt repository standard: committed git hooks, Conventional Commits
   checked by hook and over the merge request range, an attribution check,
   ESLint, Prettier, cspell, markdownlint, yamllint, knip, a private-host lint
