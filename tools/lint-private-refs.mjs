@@ -35,10 +35,28 @@ const PRIVATE_HOST = [
  *
  * Userinfo is stepped over rather than captured, because a git remote often
  * carries it, as in `https://user:token@host/path`, and capturing the user
- * instead of the host would let the whole URL through.
+ * instead of the host would let the whole URL through. It ends before a path,
+ * a query or a fragment, so an address in those is never read as the host.
  */
 const URL_HOST =
-  /(?:[a-z][a-z0-9+.-]*:\/\/(?:[^/@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:]+\]|[A-Za-z0-9._-]+)/gi
+  /(?:[a-z][a-z0-9+.-]*:\/\/(?:[^/?#@\s]*@)?|\bgit@)(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)/gi
+
+/**
+ * The IPv4 address an IPv4-mapped IPv6 address carries, in either of its
+ * written forms, `::ffff:10.0.0.12` or `::ffff:a00:c`, so that it is judged
+ * as that address. Any other host is returned as it is.
+ *
+ * @param {string} host - The host.
+ * @returns {string} The IPv4 address, or the host.
+ */
+function unmapped(host) {
+  const dotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(host)
+  if (dotted) return dotted[1]
+  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(host)
+  if (!hex) return host
+  const [high, low] = [parseInt(hex[1], 16), parseInt(hex[2], 16)]
+  return [high >> 8, high & 255, low >> 8, low & 255].join('.')
+}
 
 /**
  * Every private host a text refers to, with the line it is on.
@@ -53,8 +71,9 @@ export function findPrivateRefs(text) {
       // A bracketed address is whole as written, colons at its end included.
       // Any other host may have the sentence's punctuation after it.
       const host = match[1].startsWith('[') ? match[1].slice(1, -1) : match[1].replace(/[.:]+$/, '')
-      if (ALLOWED.some((pattern) => pattern.test(host))) continue
-      if (PRIVATE_HOST.some((pattern) => pattern.test(host))) {
+      const judged = unmapped(host)
+      if (ALLOWED.some((pattern) => pattern.test(judged))) continue
+      if (PRIVATE_HOST.some((pattern) => pattern.test(judged))) {
         found.push({ line: index + 1, host })
       }
     }

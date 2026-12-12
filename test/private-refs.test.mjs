@@ -28,6 +28,11 @@ describe('findPrivateRefs', () => {
     ['http://[fe80::]/', 'fe80::'],
     ['HTTPS://forge.local/path', 'forge.local'],
     ['Http://10.0.0.12/', '10.0.0.12'],
+    ['http://[::ffff:10.0.0.12]/', '::ffff:10.0.0.12'],
+    ['http://[::ffff:a00:c]/', '::ffff:a00:c'],
+    ['http://[::FFFF:c0a8:114]/', '::FFFF:c0a8:114'],
+    ['http://forge.local?contact=user@example.org', 'forge.local'],
+    ['http://forge.local#user@example.org', 'forge.local'],
   ])('finds the private host in %s', (text, host) => {
     expect(hosts(text)).toContain(host)
   })
@@ -44,6 +49,9 @@ describe('findPrivateRefs', () => {
     'http://localhost:3000/en',
     'http://127.0.0.1:3005/jsonapi',
     'http://[::1]:3000/',
+    'http://[::ffff:127.0.0.1]:3000/',
+    'http://[::ffff:7f00:1]:3000/',
+    'http://[::ffff:b00:1]/',
     'https://github.com/druxt/druxt.js',
     'https://druxtjs.org',
     'http://172.32.0.1/',

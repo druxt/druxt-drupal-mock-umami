@@ -108,13 +108,19 @@ if [ "$files_only" -eq 0 ]; then
     && [ -n "${CI_PROJECT_ID:-}" ] && [ -n "${CI_MERGE_REQUEST_IID:-}" ]; then
     url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests/${CI_MERGE_REQUEST_IID}"
     payload="$(curl -sSf --header "PRIVATE-TOKEN: ${GITLAB_API_TOKEN}" "$url" 2>/dev/null || true)"
+    # Read only when the answer parses. An answer that does not is no
+    # description at all, and the variables below are tried in its place.
     if [ -n "$payload" ]; then
       if command -v python3 >/dev/null 2>&1; then
-        description="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("description") or "")')"
+        if description="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("description") or "")' 2>/dev/null)"; then
+          have_description=1
+        fi
       elif command -v node >/dev/null 2>&1; then
-        description="$(printf '%s' "$payload" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).description||""))')"
+        if description="$(printf '%s' "$payload" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).description||""))' 2>/dev/null)"; then
+          have_description=1
+        fi
       fi
-      have_description=1
+      [ "$have_description" -eq 1 ] || description=""
     fi
   fi
 

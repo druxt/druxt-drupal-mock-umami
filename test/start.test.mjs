@@ -365,6 +365,22 @@ describe('ready', () => {
 })
 
 describe('main', () => {
+  // The host comes from the environment when no argument names one, so the
+  // shell running the tests must not choose it.
+  const saved = {}
+  beforeEach(() => {
+    for (const name of ['HOST', 'NUXT_HOST']) {
+      saved[name] = process.env[name]
+      delete process.env[name]
+    }
+  })
+  afterEach(() => {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  })
+
   /** The pieces main works with, each recording what it was asked. */
   const parts = ({ sparePort = 3001, holds = true } = {}) => {
     const calls = []
