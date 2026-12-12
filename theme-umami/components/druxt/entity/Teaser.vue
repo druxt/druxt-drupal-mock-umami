@@ -40,6 +40,14 @@ export default {
     this.category = ((resource || {}).data || {}).attributes?.name || null
   },
 
+  watch: {
+    // A card that stays on the page through a change of language, as the
+    // front page's strip does, names its category in the new one.
+    lang() {
+      this.$fetch()
+    },
+  },
+
   computed: {
     /* @todo - Implement proper multilingual support */
     to: ({ entity, prefix }) =>
