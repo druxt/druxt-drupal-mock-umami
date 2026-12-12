@@ -1,0 +1,483 @@
+{
+  "about": "The demo is a development server that the person who starts it runs for themselves, on their own machine or in a StackBlitz sandbox in their own browser. It serves content recorded from Drupal's Umami demo, read-only, with no accounts, no secrets and nothing written. An advisory that needs an attacker to send it a request, an archive or a file has no one in that place. Each accepted advisory names, in through, the dependency that brings its package in, and reasons has why that dependency stays as it is.",
+  "reasons": {
+    "nuxt": "Nuxt 2.18.1 is the last release of Nuxt 2, which is past its end of life. These packages are in its build chain, its development server and its server renderer, and no release of Nuxt 2 updates them. They clear when the demo moves to Druxt 2 on a current Nuxt.",
+    "webpack": "webpack 4 is the bundler Nuxt 2 builds with. These are in packages webpack 4 depends on, which webpack 5 replaced, and Nuxt 2 cannot use webpack 5. It builds the site's own files and nothing a visitor sends.",
+    "druxt-site": "Druxt 0.x installs @nuxtjs/axios, with axios 0.21 beneath it, and @nuxtjs/proxy, with http-proxy-middleware 1. Neither module has a later release for Nuxt 2. Here they ask the mock on the same machine for recorded content and nothing else. The axios the site itself installs is a patched release.",
+    "vue-i18n": "vue-i18n 8 is the last line for Vue 2, and the fix is in 9, which needs Vue 3. The theme gives it two fixed sets of words, its own, and sets the locale to one of the two it names, whatever the address asks for."
+  },
+  "accepted": [
+    {
+      "id": "GHSA-3g43-6gmg-66jw",
+      "package": "axios",
+      "severity": "high",
+      "title": "axios Vulnerable to Credential Theft and Response Hijacking via Prototype Pollution Gadget in Config Merge",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-43fc-jf86-j433",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios is Vulnerable to Denial of Service via __proto__ Key in mergeConfig",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-6chq-wfr3-2hj9",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Header Injection via Prototype Pollution",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-hfxv-24rg-xrqf",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Regular Expression Denial of Service (ReDoS) via Cookie Name Injection",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-j5f8-grm9-p9fc",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Proxy-Authorization header leaks to redirect target when proxy is re-evaluated to direct connection",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-jr5f-v2jv-69x6",
+      "package": "axios",
+      "severity": "high",
+      "title": "axios Requests Vulnerable To Possible SSRF and Credential Leakage via Absolute URL",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-p92q-9vqr-4j8v",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Proxy-Authorization Credential Leak to Origin Server Across HTTP-to-HTTPS Redirect in Axios Node.js HTTP Adapter",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-pf86-5x62-jrwf",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Prototype Pollution Gadgets - Response Tampering, Data Exfiltration, and Request Hijacking",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-pjwm-pj3p-43mv",
+      "package": "axios",
+      "severity": "high",
+      "title": "axios's shouldBypassProxy does not recognize IPv4-mapped IPv6 addresses, allowing NO_PROXY bypass (incomplete fix for CVE-2025-62718)",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-pmwg-cvhr-8vh7",
+      "package": "axios",
+      "severity": "high",
+      "title": "Axios: Incomplete Fix for CVE-2025-62718 — NO_PROXY Protection Bypassed via RFC 1122 Loopback Subnet (127.0.0.0/8) in Axios 1.15.0",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-grv7-fg5c-xmjg",
+      "package": "braces",
+      "severity": "high",
+      "title": "Uncontrolled resource consumption in braces",
+      "through": [
+        "nuxt",
+        "webpack"
+      ]
+    },
+    {
+      "id": "GHSA-ghv9-86vm-4v8m",
+      "package": "cross-spawn",
+      "severity": "critical",
+      "title": "cross-spawn: Command injection on Windows when spawning batch files",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-m6qr-m48x-3xhh",
+      "package": "cross-spawn",
+      "severity": "high",
+      "title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-w3gc-668g-rf8f",
+      "package": "cross-spawn",
+      "severity": "high",
+      "title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-qr28-fpjm-wq7f",
+      "package": "decode-uri-component",
+      "severity": "high",
+      "title": "decode-uri-component vulnerable to denial of service via quadratic replacement of percent-encoded runs",
+      "through": [
+        "nuxt",
+        "webpack"
+      ]
+    },
+    {
+      "id": "GHSA-737v-mqg7-c878",
+      "package": "defu",
+      "severity": "high",
+      "title": "defu: Prototype pollution via `__proto__` key in defaults argument",
+      "through": [
+        "druxt-site",
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-mcm9-63f2-9j32",
+      "package": "devalue",
+      "severity": "high",
+      "title": "devalue: Repeated primitive strings cause quadratic expansion in uneval",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-r9w8-h9r3-54w4",
+      "package": "devalue",
+      "severity": "high",
+      "title": "devalue: Custom ArrayBuffer revivers can bypass typed-array allocation validation",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-vj54-72f3-p5jv",
+      "package": "devalue",
+      "severity": "high",
+      "title": "devalue prototype pollution vulnerability",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-c7qv-q95q-8v27",
+      "package": "http-proxy-middleware",
+      "severity": "high",
+      "title": "Denial of service in http-proxy-middleware",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-hvp5-3mrg-q5hg",
+      "package": "http-proxy-middleware",
+      "severity": "high",
+      "title": "http-proxy-middleware: Unauthenticated remote gateway crash via an `Upgrade` request to a path outside `pathFilter` followed by a TCP RST (ws: true)",
+      "through": [
+        "druxt-site"
+      ]
+    },
+    {
+      "id": "GHSA-2p57-rm9w-gvfp",
+      "package": "ip",
+      "severity": "high",
+      "title": "ip SSRF improper categorization in isPublic",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-8g77-54rh-46hx",
+      "package": "parse-git-config",
+      "severity": "high",
+      "title": "Prototype Pollution Vulnerability in parse-git-config",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-6g55-p6wh-862q",
+      "package": "postcss",
+      "severity": "high",
+      "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-r28c-9q8g-f849",
+      "package": "postcss",
+      "severity": "high",
+      "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-5c6j-r48x-rmvq",
+      "package": "serialize-javascript",
+      "severity": "high",
+      "title": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()",
+      "through": [
+        "nuxt",
+        "webpack"
+      ]
+    },
+    {
+      "id": "GHSA-23hp-3jrh-7fpw",
+      "package": "tar",
+      "severity": "critical",
+      "title": "node-tar: Decompression/parse DoS via unlimited input",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-34x7-hfp2-rc4v",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar Vulnerable to Arbitrary File Creation/Overwrite via Hardlink Path Traversal",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-83g3-92jg-28cx",
+      "package": "tar",
+      "severity": "high",
+      "title": "Arbitrary File Read/Write via Hardlink Target Escape Through Symlink Chain in node-tar Extraction",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-8qq5-rm4j-mr97",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-8x88-c5mf-7j5w",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Negative tar entry size causes infinite loop in archive replace",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-9239-v992-p74f",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-9hmx-4f52-v64x",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-9ppj-qmqm-q256",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar Symlink Path Traversal via Drive-Relative Linkpath",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-gvrf-jx37-rjv5",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-hqgx-p3r3-2cfg",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-mhqm-9wj8-w7r4",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite → npm postinstall RCE on Windows)",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-qffp-2rhf-9h96",
+      "package": "tar",
+      "severity": "high",
+      "title": "tar has Hardlink Path Traversal via Drive-Relative Linkpath",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-r292-9mhp-454m",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-r6q2-hw4h-h46w",
+      "package": "tar",
+      "severity": "high",
+      "title": "Race Condition in node-tar Path Reservations via Unicode Ligature Collisions on macOS APFS",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-xm6h-2993-3ch9",
+      "package": "tar",
+      "severity": "high",
+      "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth — uncatchable OOM process kill",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-ph9p-34f9-6g65",
+      "package": "tmp",
+      "severity": "high",
+      "title": "tmp has Path Traversal via unsanitized prefix/postfix that enables directory escape",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-mp7h-j8pr-w35w",
+      "package": "vue-i18n",
+      "severity": "high",
+      "title": "Vue I18n: Prototype Pollution via the `locale` argument of `mergeLocaleMessage`, `mergeDateTimeFormat` and `mergeNumberFormat`",
+      "through": [
+        "vue-i18n"
+      ]
+    },
+    {
+      "id": "GHSA-g84c-rxfj-3j2c",
+      "package": "webpack-dev-middleware",
+      "severity": "high",
+      "title": "webpack-dev-middleware vulnerable to Path Traversal via non-slash-terminated publicPath",
+      "through": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "GHSA-37g9-w4hg-h9qr",
+      "package": "ws",
+      "severity": "high",
+      "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+      "through": [
+        "nuxt"
+      ]
+    }
+  ]
+}
