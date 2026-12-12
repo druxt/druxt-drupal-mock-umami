@@ -4,9 +4,10 @@
 // something to show.
 import { spawn } from 'node:child_process'
 
-import { hold } from './loading.mjs'
+import { hold, spare } from './loading.mjs'
 
-const MOCK = 'http://127.0.0.1:3005'
+const MOCK_PORT = 3005
+const MOCK = `http://127.0.0.1:${MOCK_PORT}`
 
 const run = (command, args, env = {}) =>
   spawn(command, args, { stdio: 'inherit', env: { ...process.env, ...env } })
@@ -28,28 +29,47 @@ const ready = async () => {
 }
 
 const given = process.argv.slice(2).length ? process.argv.slice(2) : ['dev', '--port', '3000']
+/**
+ * Takes an option out of Nuxt's arguments, in each way it can be written.
+ *
+ * @param {string[]} args - The arguments.
+ * @param {string} long - The option's long name, such as `--port`.
+ * @param {string} short - Its short name, such as `-p`.
+ * @returns {{ value?: string, rest: string[] }} The last value given, and the arguments without the option.
+ */
+const take = (args, long, short) => {
+  let value
+  const rest = []
+  for (let index = 0; index < args.length; index++) {
+    const arg = args[index]
+    if (arg === long || arg === short) value = args[++index]
+    else if (arg.startsWith(`${long}=`)) value = arg.slice(long.length + 1)
+    else rest.push(arg)
+  }
+  return { value, rest }
+}
+
 // The site's port opens before the mock's, so a preview that shows the first
 // port to open shows the loading page, not the mock's "not found".
-// The page is on the port Nuxt is given, 3000 when the arguments name none,
-// and Nuxt listens on the next one, behind it. A port that cannot be held is
-// left alone, and the demo starts without the page.
-const named = given.findIndex((arg) => arg === '--port' || arg === '-p')
-const joined = given.findIndex((arg) => arg.startsWith('--port='))
-const port = Number(named >= 0 ? given[named + 1] : joined >= 0 ? given[joined].slice(7) : 3000)
+// The page is on the port and the host Nuxt is given, port 3000 on localhost
+// when nothing names them, and Nuxt listens behind it, on this machine alone
+// and on the next port that is free. When the port cannot be held, or none is
+// free for Nuxt, the demo starts without the page, as Nuxt was asked to.
+const ported = take(given, '--port', '-p')
+const hosted = take(ported.rest, '--hostname', '-H')
+const port = Number(ported.value ?? 3000)
+const host = hosted.value ?? process.env.NUXT_HOST ?? process.env.HOST ?? 'localhost'
 // Nuxt takes arguments that begin with an option as its dev command.
 const dev = given[0] === 'dev' || given[0].startsWith('-')
-const front = dev && Number.isInteger(port) ? await hold(port, port + 1).catch(() => null) : null
-// With the page in front, Nuxt is given the next port in place of its own.
-const portArgs = new Set(named >= 0 ? [named, named + 1] : [joined])
-const nuxtArgs = front
-  ? [...given.filter((arg, index) => !portArgs.has(index)), '--port', String(port + 1), '--hostname', '127.0.0.1']
-  : given
+const inner = dev && Number.isInteger(port) ? await spare(port + 1, [MOCK_PORT]) : null
+const front = inner ? await hold({ port, host, inner }).catch(() => null) : null
+const nuxtArgs = front ? [...hosted.rest, '--port', String(inner), '--hostname', '127.0.0.1'] : given
 
 // The stock preset records released modules only. This overlay records the
 // two language-routing patches Druxt needs, so /es paths resolve.
 children.push(
   run('npx', [
-    'decoupled-drupal-mock', 'serve', 'umami', '--port', '3005', '--host', '127.0.0.1',
+    'decoupled-drupal-mock', 'serve', 'umami', '--port', String(MOCK_PORT), '--host', '127.0.0.1',
     '--overlay', './overlays/language-routing-patches.json.gz',
   ])
 )

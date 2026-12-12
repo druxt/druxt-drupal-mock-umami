@@ -45,28 +45,51 @@ setInterval(async () => {
 
 /**
  * Whether a page from Nuxt is worth showing: the site itself, or Nuxt's
- * loading screen once its build has progress to report. Before that the
- * loading screen is an empty page.
+ * loading screen once its build has progress or an error to report. Before
+ * that the loading screen is an empty page.
  *
  * @param {string} html - The page Nuxt answered with.
  * @returns {boolean} True when the page has something to show.
  */
 const worthShowing = (html) =>
   html.includes('window.__NUXT__') ||
-  (html.includes('nuxt_loading_screen') && !html.includes('"states":[]'))
+  (html.includes('nuxt_loading_screen') &&
+    (!html.includes('"states":[]') || html.includes('"hasErrors":true') || html.includes('"error":{')))
+
+/**
+ * Finds a port on this machine that nothing is listening on.
+ *
+ * @param {number} from - The first port to try.
+ * @param {number[]} [taken] - Ports to pass over, as they are spoken for.
+ * @returns {Promise<number|null>} The port, or null when the next twenty are all in use.
+ */
+export const spare = async (from, taken = []) => {
+  const free = (port) =>
+    new Promise((resolve) => {
+      const probe = createServer()
+      probe.once('error', () => resolve(false))
+      probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)))
+    })
+  for (let port = from; port < from + 20; port++) {
+    if (!taken.includes(port) && (await free(port))) return port
+  }
+  return null
+}
 
 /**
  * Serves the loading page on a port, for every path, until Nuxt has
  * something to show on its own port, and passes every request to Nuxt from
  * then on.
  *
- * @param {number} port - The port to hold, which the preview shows.
- * @param {number} inner - The port Nuxt listens on.
+ * @param {object} site - Where the site is.
+ * @param {number} site.port - The port to hold, which the preview shows.
+ * @param {string} site.host - The host to listen on, as Nuxt was given it.
+ * @param {number} site.inner - The port Nuxt listens on, on this machine.
  * @returns {Promise<{ say: (text: string) => void, watch: () => void }>}
  *   `say` sets the line under the logo, and `watch` starts asking Nuxt for a
  *   page worth showing.
  */
-export const hold = (port, inner) =>
+export const hold = ({ port, host, inner }) =>
   new Promise((resolve, reject) => {
     const nuxt = { host: '127.0.0.1', port: inner }
     let line = 'Starting the mock Drupal...'
@@ -85,6 +108,9 @@ export const hold = (port, inner) =>
         (answer) => {
           response.writeHead(answer.statusCode, answer.headers)
           answer.pipe(response)
+          // An answer cut short ends here too, so the browser sees it fail.
+          answer.on('error', () => response.destroy())
+          answer.on('close', () => answer.complete || response.destroy())
         }
       )
       upstream.on('error', () => {
@@ -115,10 +141,10 @@ export const hold = (port, inner) =>
           live = true
           clearInterval(timer)
           // Nuxt reports its own port, which is not the one to open.
-          console.log(`The demo is at http://localhost:${port}/`)
+          console.log(`The demo is at http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`)
         } catch {}
       }, 250)
     }
     server.once('error', reject)
-    server.listen(port, () => resolve({ say: (text) => (line = text), watch }))
+    server.listen(port, host, () => resolve({ say: (text) => (line = text), watch }))
   })
