@@ -73,19 +73,32 @@ module.exports = function DruxtThemeUmamiModule() {
   // configured one. DruxtSite's default layout, which it adds for a site with
   // no layouts of its own, is the one this theme replaces.
   const siteLayouts = path.resolve(options.srcDir, options.dir.layouts)
-  const siteHas = (name) =>
-    ['vue', 'js', 'ts'].some((ext) => fs.existsSync(path.join(siteLayouts, `${name}.${ext}`)))
+  const siteLayout = (name) =>
+    ['vue', 'js', 'ts']
+      .map((ext) => path.join(siteLayouts, `${name}.${ext}`))
+      .find((file) => fs.existsSync(file))
   const fromDruxtSite = (layout) =>
     options.build.templates.some(
       ({ src, dst }) => `./${dst}` === layout && slashes(String(src)).includes('/druxt-site/')
     )
   const configured = options.layouts.default
-  if (!siteHas('default') && (!configured || fromDruxtSite(configured))) {
-    options.layouts.default = r('layouts/default.vue')
+  const theme = {
+    default: (!configured || fromDruxtSite(configured)) && r('layouts/default.vue'),
+    error: !options.ErrorPage && r('layouts/error.vue'),
   }
-  if (!siteHas('error') && !options.ErrorPage) {
-    options.ErrorPage = r('layouts/error.vue')
+  // The app imports each one by its path from the build directory.
+  const fromBuild = (file) => {
+    const relative = slashes(path.relative(options.buildDir, file))
+    return relative.startsWith('.') ? relative : `./${relative}`
   }
+  // Nuxt reads the layouts again whenever a layout file is added or removed.
+  // This decides each time, from the site's files as they are then, so a
+  // layout added to or removed from the site's layouts directory while
+  // developing takes effect with no restart.
+  this.nuxt.hook('build:templates', ({ templateVars }) => {
+    if (theme.default) templateVars.layouts.default = fromBuild(siteLayout('default') || theme.default)
+    if (theme.error) templateVars.components.ErrorPage = fromBuild(siteLayout('error') || theme.error)
+  })
 
   // The frontend's own words, in English and Spanish.
   options.plugins.push(r('plugins/i18n.js'))
