@@ -81,3 +81,71 @@ describe('the steps', () => {
     expect(read(steps[1].file)).toContain('TRY IT')
   })
 })
+
+describe("opening a step's file", () => {
+  const { opener, FILES } = require('../demo/open.js')
+  const { EventEmitter } = require('node:events')
+
+  /** Calls the handler and resolves with the reply's status and what was run. */
+  const call = ({ method = 'POST', file, fails } = {}) =>
+    new Promise((resolve) => {
+      const ran = []
+      const run = (command, args, options) => {
+        ran.push({ command, args, options })
+        const child = new EventEmitter()
+        child.unref = () => {}
+        setImmediate(() => (fails ? child.emit('error', new Error('ENOENT')) : child.emit('spawn')))
+        return child
+      }
+      const res = {
+        writableEnded: false,
+        end: () => {
+          res.writableEnded = true
+          resolve({ status: res.statusCode, ran })
+        },
+      }
+      const url = file === undefined ? '/' : `/?file=${encodeURIComponent(file)}`
+      opener({ cwd: '/site', run, editor: 'code' })({ method, url }, res)
+    })
+
+  test("opens every file a step names, from the site's directory", async () => {
+    for (const file of FILES) {
+      const { status, ran } = await call({ file })
+      expect(status).toBe(204)
+      expect(ran).toEqual([
+        { command: 'code', args: [file], options: expect.objectContaining({ cwd: '/site' }) },
+      ])
+    }
+  })
+
+  test('refuses a file no step names, and starts nothing', async () => {
+    for (const file of ['package.json', '../secrets', '/etc/passwd', '', undefined]) {
+      const { status, ran } = await call({ file })
+      expect(status).toBe(404)
+      expect(ran).toEqual([])
+    }
+  })
+
+  test('answers only a POST', async () => {
+    expect((await call({ method: 'GET', file: [...FILES][0] })).status).toBe(405)
+  })
+
+  test('says so when there is no editor to start', async () => {
+    expect((await call({ file: [...FILES][0], fails: true })).status).toBe(501)
+  })
+
+  test('is served while the site runs for editing, and not in a build', () => {
+    const middleware = (dev) => {
+      const added = []
+      const container = {
+        options: { build: { transpile: [] }, dev, rootDir: '/site' },
+        addPlugin: (plugin) => (container.plugin = plugin),
+        addServerMiddleware: (m) => added.push(m),
+      }
+      demoModule.call(container)
+      return { added, canOpen: container.plugin.options.canOpen }
+    }
+    expect(middleware(true)).toMatchObject({ added: [{ path: '/_demo/open' }], canOpen: true })
+    expect(middleware(false)).toEqual({ added: [], canOpen: false })
+  })
+})

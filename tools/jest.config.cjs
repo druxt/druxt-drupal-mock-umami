@@ -20,6 +20,7 @@ module.exports = {
     '<rootDir>/theme-*/module.js',
     '<rootDir>/theme-*/utils/*.mjs',
     '<rootDir>/demo/module.js',
+    '<rootDir>/demo/open.js',
     '<rootDir>/tools/*.mjs',
     '!<rootDir>/scripts/dev.mjs',
     '!<rootDir>/tools/hooks-install.mjs',

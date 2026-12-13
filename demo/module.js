@@ -27,6 +27,13 @@ module.exports = function DemoModule() {
     src: r('plugin.js'),
     fileName: 'demo-guide.client.js',
     mode: 'client',
-    options: { guide: r('Guide.vue') },
+    options: { guide: r('Guide.vue'), canOpen: !!options.dev },
   })
+
+  // While the site runs for editing, the card's "Open in the editor" button
+  // asks the server to open a step's file. A built site has no editor to open.
+  if (options.dev) {
+    const { opener } = require('./open')
+    this.addServerMiddleware({ path: '/_demo/open', handler: opener({ cwd: options.rootDir }) })
+  }
 }
