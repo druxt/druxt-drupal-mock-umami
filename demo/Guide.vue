@@ -7,12 +7,13 @@
 <template>
   <aside class="demo-guide" :class="{ 'demo-guide--closed': !open }" aria-label="Try this demo">
     <button v-if="!open" ref="tab" class="demo-guide__tab" type="button" @click="show">
+      <DemoMark class="demo-guide__mark" mono />
       Try this demo
     </button>
 
     <div v-else class="demo-guide__card">
       <header class="demo-guide__head">
-        <strong>Try this demo</strong>
+        <strong class="demo-guide__title"><DemoMark class="demo-guide__mark" />Try this demo</strong>
         <button ref="hide" class="demo-guide__hide" type="button" @click="hide">Hide</button>
       </header>
 
@@ -33,43 +34,72 @@
           </button>
 
           <div v-if="index === current" class="demo-guide__body">
+            <!-- Where to look comes first: the page the step changes, then what to do. -->
+            <p v-if="step.to || step.href">
+              <nuxt-link v-if="step.to" class="demo-guide__go" :to="step.to">{{ step.go }}</nuxt-link>
+              <a v-else class="demo-guide__go" :href="step.href" target="_blank" rel="noopener">{{ step.go }}</a>
+            </p>
             <p>{{ step.body }}</p>
-            <p v-if="step.file">
-              Open
-              <code>{{ step.file }}</code>
-            </p>
-            <p v-if="step.file && canOpen && opening !== 'failed'">
-              <button class="demo-guide__open" type="button" :disabled="opening === 'busy'" @click="openFile(step.file)">
-                Open in the editor
-              </button>
-            </p>
-            <p v-if="step.file && opening === 'failed'" class="demo-guide__note" role="status">
-              The editor did not open. Find the file in the list on the left.
-            </p>
+            <template v-if="step.file">
+              <p class="demo-guide__label">Open</p>
+              <div class="demo-guide__snippet">
+                <code>{{ step.file }}</code>
+                <button class="demo-guide__copy" type="button" :aria-label="`Copy ${step.file}`" @click="copy(step.file)">
+                  {{ copied === step.file ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+              <p v-if="canOpen && opening !== 'failed'">
+                <button class="demo-guide__open" type="button" :disabled="opening === 'busy'" @click="openFile(step.file)">
+                  Open in the editor
+                </button>
+              </p>
+              <p v-if="opening === 'failed'" class="demo-guide__note" role="status">
+                The editor did not open. Find the file in the list on the left.
+              </p>
+            </template>
             <!-- An edit reads as a diff: the line to take out after a -, and
-                 the line to put in after a +. -->
+                 the line to put in after a +. Copy takes the line without
+                 its sign. -->
             <div v-if="step.find && (step.change || step.remove)" class="demo-guide__diff">
-              <code class="demo-guide__line demo-guide__line--out"
-                ><span class="demo-guide__sign" aria-hidden="true">-</span
-                ><span class="demo-guide__hidden">Take out: </span>{{ step.find }}</code
+              <div
+                v-for="line in diff(step)"
+                :key="line.sign"
+                class="demo-guide__line"
+                :class="`demo-guide__line--${line.sign === '+' ? 'in' : 'out'}`"
               >
-              <code v-if="step.change" class="demo-guide__line demo-guide__line--in"
-                ><span class="demo-guide__sign" aria-hidden="true">+</span
-                ><span class="demo-guide__hidden">Put in: </span>{{ step.change }}</code
-              >
+                <code
+                  ><span class="demo-guide__sign" aria-hidden="true">{{ line.sign }}</span
+                  ><span class="demo-guide__hidden">{{ line.label }}: </span>{{ line.text }}</code
+                >
+                <button
+                  class="demo-guide__copy"
+                  type="button"
+                  :aria-label="`Copy the line to ${line.sign === '+' ? 'put in' : 'take out'}`"
+                  @click="copy(line.text)"
+                >
+                  {{ copied === line.text ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
             </div>
-            <p v-else-if="step.find">
-              Find
-              <code>{{ step.find }}</code>
-            </p>
-            <p v-if="step.copy">
-              Copy it to
-              <code>{{ step.copy }}</code>
-            </p>
-            <nuxt-link v-if="step.to" class="demo-guide__go" :to="step.to">{{ step.go }}</nuxt-link>
-            <a v-if="step.href" class="demo-guide__go" :href="step.href" target="_blank" rel="noopener">{{
-              step.go
-            }}</a>
+            <template v-else-if="step.find">
+              <p class="demo-guide__label">Find</p>
+              <div class="demo-guide__snippet">
+                <code>{{ step.find }}</code>
+                <button class="demo-guide__copy" type="button" aria-label="Copy the line to find" @click="copy(step.find)">
+                  {{ copied === step.find ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+            </template>
+            <template v-if="step.copy">
+              <p class="demo-guide__label">Copy it to</p>
+              <div class="demo-guide__snippet">
+                <code>{{ step.copy }}</code>
+                <button class="demo-guide__copy" type="button" :aria-label="`Copy ${step.copy}`" @click="copy(step.copy)">
+                  {{ copied === step.copy ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+            </template>
+            <p class="demo-guide__hidden" role="status">{{ copied ? 'Copied' : '' }}</p>
           </div>
         </li>
       </ol>
@@ -85,6 +115,35 @@
 <script>
 import steps from './steps.json'
 
+// The Druxt mark, as druxtjs.org draws it: three paths, each in its colour,
+// or all in the text's colour on a coloured button. It is drawn here rather
+// than taken from the theme, so the demo/ folder stands on its own.
+const MARK = [
+  [
+    'M139 330l-1-2c-2-4-2-8-1-13H29L189 31l67 121 22-16-67-121c-1-2-9-14-22-14-6 0-15 2-22 15L5 303c-1 3-8 16-2 27 4 6 10 12 24 12h136c-14 0-21-6-24-12z',
+    '#3498DB',
+  ],
+  [
+    'M447 304L317 70c-2-2-9-15-22-15-6 0-15 3-22 15l-17 28v54l39-67 129 230h-49a23 23 0 0 1-2 14l-1 1c-6 11-21 12-23 12h76c3 0 17-1 24-12 3-5 5-14-2-26z',
+    '#108775',
+  ],
+  [
+    'M376 330v-1l1-2c1-4 2-8 1-12l-4-12-102-178-15-27h-1l-15 27-102 178-4 12a24 24 0 0 0 2 15c4 6 10 12 24 12h190c3 0 18-1 25-12zM256 152l93 163H163l93-163z',
+    '#2F495E',
+  ],
+]
+
+const DemoMark = {
+  functional: true,
+  props: { mono: { type: Boolean, default: false } },
+  render: (h, { props, data }) =>
+    h(
+      'svg',
+      { ...data, attrs: { viewBox: '0 0 452 342', 'aria-hidden': 'true', focusable: 'false' } },
+      MARK.map(([d, fill]) => h('path', { attrs: { d, fill: props.mono ? 'currentColor' : fill } }))
+    ),
+}
+
 // Where the browser keeps whether the card is open and which step is showing.
 const KEY = 'demo-guide'
 
@@ -94,13 +153,15 @@ const ROOMY = 900
 export default {
   name: 'DemoGuide',
 
+  components: { DemoMark },
+
   props: {
     // Whether the server can open a file in the editor. It can while the site
     // runs for editing, as it does on StackBlitz.
     canOpen: { type: Boolean, default: false },
   },
 
-  data: () => ({ steps, open: false, current: 0, opening: null }),
+  data: () => ({ steps, open: false, current: 0, opening: null, copied: null }),
 
   // The card starts open where there is room for it beside the page, and as a
   // button where there is not, as in a narrow preview. A reader who hid or
@@ -133,6 +194,34 @@ export default {
     choose(index) {
       this.current = index
       this.keep()
+    },
+    // A step's edit as diff lines: the line to take out, and the one to put in.
+    diff(step) {
+      return [
+        { sign: '-', label: 'Take out', text: step.find },
+        ...(step.change ? [{ sign: '+', label: 'Put in', text: step.change }] : []),
+      ]
+    },
+    // Copy a file name or a line, without a diff's sign, and say so for a
+    // moment. A browser that will not let the page write to the clipboard
+    // gets the older way of copying a selection.
+    async copy(text) {
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch {
+        const area = document.createElement('textarea')
+        area.value = text
+        area.setAttribute('readonly', '')
+        area.style.position = 'fixed'
+        area.style.opacity = '0'
+        document.body.appendChild(area)
+        area.select()
+        document.execCommand('copy')
+        area.remove()
+      }
+      this.copied = text
+      clearTimeout(this.copiedTimer)
+      this.copiedTimer = setTimeout(() => (this.copied = null), 1500)
     },
     // Ask the server to open the step's file in the editor. Where it cannot,
     // the card says to find the file instead, and stops offering the button.
@@ -186,7 +275,20 @@ export default {
   cursor: pointer;
 }
 .demo-guide__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.demo-guide__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.demo-guide__mark {
+  flex: none;
+  width: 1.25rem;
+  height: 0.95rem;
 }
 .demo-guide__card {
   max-height: calc(100vh - 2rem);
@@ -271,20 +373,57 @@ export default {
   border-radius: 0.375rem;
   overflow: hidden;
 }
-.demo-guide__body .demo-guide__line {
+.demo-guide__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.5rem;
+}
+.demo-guide__body .demo-guide__line code {
+  flex: 1;
   display: flex;
   gap: 0.5rem;
   margin: 0;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   white-space: pre-wrap;
 }
-.demo-guide__body .demo-guide__line--out {
+.demo-guide__label {
+  margin-bottom: 0.2rem;
+}
+.demo-guide__snippet {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+}
+.demo-guide__body .demo-guide__snippet code {
+  flex: 1;
+  margin: 0;
+}
+.demo-guide__copy {
+  flex: none;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid #b9c5c1;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #1c2b28;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.demo-guide__copy:hover,
+.demo-guide__copy:focus-visible {
+  border-color: #108775;
+  color: #0b6457;
+}
+.demo-guide__line--out {
   background: #fde8e8;
   color: #7a1d1d;
 }
-.demo-guide__body .demo-guide__line--in {
+.demo-guide__line--in {
   background: #e3f6e9;
   color: #14532d;
 }
