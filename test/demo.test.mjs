@@ -60,7 +60,8 @@ describe('the steps', () => {
     expect(step.body).toEqual(expect.any(String))
     if (step.file) expect(existsSync(join(root, step.file))).toBe(true)
     if (step.find) expect(read(step.file)).toContain(step.find)
-    if (step.change) expect(step.find).toEqual(expect.any(String))
+    if (step.change || step.remove) expect(step.find).toEqual(expect.any(String))
+    expect(step.change && step.remove).toBeFalsy()
     if (step.copy) expect(existsSync(join(root, step.copy))).toBe(false)
     if (step.to || step.href) expect(step.go).toEqual(expect.any(String))
     expect(step.to && step.href).toBeFalsy()
@@ -73,6 +74,9 @@ describe('the steps', () => {
       for (const part of [step.file, step.find, step.change, step.copy, step.href]) {
         if (part) expect(guide).toContain(part)
       }
+      // An edit is a diff there too: - before the line to take out, + before its replacement.
+      if (step.change || step.remove) expect(guide).toContain(`- ${step.find}`)
+      if (step.change) expect(guide).toContain(`+ ${step.change}`)
     })
   })
 
