@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/dev.mjs", "nuxt.config.js", "test/**/*.test.mjs"],
+      "project": ["scripts/**/*.mjs", "test/**/*.mjs", "components/**/*.vue"],
+      // None of these is imported by the site's own files. The mock's command
+      // loads the preset's package by the preset's name. axios and webpack are
+      // named so that the version installed at the root, which Druxt and
+      // Nuxt 2 load, is the one chosen here.
+      "ignoreDependencies": ["axios", "decoupled-drupal-mock-*", "webpack"],
+    },
+    "theme-*": {
+      "entry": ["module.js", "plugins/*.js", "templates/*.js"],
+      "project": ["**/*.{js,vue}"],
+      // Added as a Nuxt module by name, in module.js.
+      "ignoreDependencies": ["druxt-ui-*"],
+    },
+    // Not an npm workspace, on purpose: the root's install must not bring the
+    // tools with it. Named here so their dependencies are checked all the same.
+    "tools": {
+      "entry": ["*.{mjs,cjs}"],
+      "project": ["*.{mjs,cjs}"],
+    },
+  },
+}

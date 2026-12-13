@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["@nuxtjs"],
+  "packageRules": [
+    {
+      "description": "Tooling patch and minor bumps: nothing reaches the site, so they merge once the pipeline passes.",
+      "matchFileNames": ["tools/package.json"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "platformAutomerge": true
+    },
+    {
+      "description": "What the site installs is what every visitor runs, and the pipeline proves only that it builds, so every update is reviewed.",
+      "matchFileNames": ["package.json", "theme-*/package.json"],
+      "automerge": false
+    },
+    {
+      "description": "Major bumps anywhere are reviewed.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
+}

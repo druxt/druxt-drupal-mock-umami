@@ -2,8 +2,7 @@
 export const LANGCODES = ['en', 'es']
 
 /** The language a path is in, from its prefix; English when there is none. */
-export const langcodeOf = (path) =>
-  (String(path || '').match(/^\/(en|es)(\/|$)/) || [])[1] || 'en'
+export const langcodeOf = (path) => (String(path || '').match(/^\/(en|es)(\/|$)/) || [])[1] || 'en'
 
 /** The same path in another language: the prefix swapped or added. */
 export const localize = (path, langcode) => {

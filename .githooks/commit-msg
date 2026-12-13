@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Conventional Commits, checked before the commit exists rather than in CI.
+#
+# This repository squash-merges, so the merge request or pull request title
+# becomes the commit subject too. A prose title breaks the next push to the
+# target branch for everyone, not just its author.
+#
+# The tools are a package of their own, in tools/. Without them the runner
+# says how to install them, and the commit stops.
+exec node tools/run.mjs lint:commit --edit "$1"

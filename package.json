@@ -2,10 +2,26 @@
   "name": "druxt-drupal-mock-umami",
   "private": true,
   "description": "A Druxt site on decoupled-drupal-mock's Umami preset: Drupal's answers, with no Drupal site.",
+  "packageManager": "npm@10.9.2",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/dev.mjs build",
-    "mock": "decoupled-drupal-mock serve umami --port 3005 --overlay ./overlays/language-routing-patches.json.gz"
+    "mock": "decoupled-drupal-mock serve umami --port 3005 --overlay ./overlays/language-routing-patches.json.gz",
+    "test": "node tools/run.mjs test",
+    "lint": "node tools/run.mjs lint",
+    "lint:js": "node tools/run.mjs lint:js",
+    "lint:format": "node tools/run.mjs lint:format",
+    "lint:format:fix": "node tools/run.mjs lint:format:fix",
+    "lint:md": "node tools/run.mjs lint:md",
+    "lint:cspell": "node tools/run.mjs lint:cspell",
+    "lint:knip": "node tools/run.mjs lint:knip",
+    "lint:commit": "node tools/run.mjs lint:commit",
+    "lint:private": "node tools/lint-private-refs.mjs",
+    "lint:attribution": "bash .gitlab/scripts/check-attribution.sh",
+    "lint:audit": "node tools/audit.mjs",
+    "lint:renovate": "npx --yes --package renovate renovate-config-validator",
+    "tools:install": "npm ci --prefix tools",
+    "hooks:install": "node tools/hooks-install.mjs"
   },
   "workspaces": [
     "theme-umami"

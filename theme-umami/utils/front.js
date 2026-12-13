@@ -6,5 +6,4 @@
  */
 const FRONT = /^\/(en|es)?(\/node)?\/?$/
 
-export const isFront = (route, path) =>
-  !!(route || {}).isHomePath || FRONT.test(String(path || ''))
+export const isFront = (route, path) => !!(route || {}).isHomePath || FRONT.test(String(path || ''))

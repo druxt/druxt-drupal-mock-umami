@@ -1,0 +1,37 @@
+{
+  "name": "demo-tools",
+  "private": true,
+  "description": "The lint, test and CI tools, kept out of the demo's own install.",
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "postinstall": "node hooks-install.mjs",
+    "test": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest",
+    "lint": "node tools/run.mjs lint:js && node tools/run.mjs lint:format && node tools/run.mjs lint:md && node tools/run.mjs lint:cspell && node tools/run.mjs lint:knip && node tools/lint-private-refs.mjs && bash .gitlab/scripts/check-attribution.sh --files-only",
+    "lint:js": "eslint .",
+    "lint:format": "prettier --check \"**/*.{js,mjs,cjs,json,jsonc,md,yml,yaml}\"",
+    "lint:format:fix": "prettier --write \"**/*.{js,mjs,cjs,json,jsonc,md,yml,yaml}\"",
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "lint:cspell": "cspell lint --no-progress --no-must-find-files --gitignore --dot \"**/*.{js,mjs,cjs,vue,json,jsonc,md,yml,yaml}\"",
+    "lint:knip": "knip --include dependencies,unlisted,binaries --no-config-hints",
+    "lint:commit": "commitlint"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "9.39.5",
+    "cspell": "10.7.0",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-vue": "9.33.0",
+    "globals": "17.15.0",
+    "jest": "29.7.0",
+    "jest-junit": "17.0.0",
+    "knip": "6.55.0",
+    "markdownlint-cli2": "0.24.2",
+    "prettier": "3.10.2"
+  },
+  "license": "MIT"
+}

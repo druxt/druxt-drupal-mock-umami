@@ -1,0 +1,11 @@
+package-lock.json
+tools/package-lock.json
+.nuxt/
+dist/
+coverage/
+reports/
+vendor/
+# markdownlint-cli2 reads this with a parser that rejects what Prettier writes.
+.markdownlint-cli2.jsonc
+# Written by `npm run lint:audit -- --write`, as JSON.stringify lays it out.
+tools/audit-accepted.json
