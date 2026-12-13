@@ -27,7 +27,7 @@
     "theme-umami"
   ],
   "dependencies": {
-    "axios": "0.34.0",
+    "axios": "1.22.0",
     "decoupled-drupal-mock": "1.0.0-alpha.3",
     "decoupled-drupal-mock-umami": "1.0.0-alpha.3",
     "druxt-site": "0.15.1",
