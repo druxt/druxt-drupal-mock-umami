@@ -38,6 +38,14 @@
               Open
               <code>{{ step.file }}</code>
             </p>
+            <p v-if="step.file && canOpen && opening !== 'failed'">
+              <button class="demo-guide__open" type="button" :disabled="opening === 'busy'" @click="openFile(step.file)">
+                Open in the editor
+              </button>
+            </p>
+            <p v-if="step.file && opening === 'failed'" class="demo-guide__note" role="status">
+              The editor did not open. Find the file in the list on the left.
+            </p>
             <p v-if="step.find">
               Find
               <code>{{ step.find }}</code>
@@ -78,7 +86,13 @@ const ROOMY = 900
 export default {
   name: 'DemoGuide',
 
-  data: () => ({ steps, open: false, current: 0 }),
+  props: {
+    // Whether the server can open a file in the editor. It can while the site
+    // runs for editing, as it does on StackBlitz.
+    canOpen: { type: Boolean, default: false },
+  },
+
+  data: () => ({ steps, open: false, current: 0, opening: null }),
 
   // The card starts open where there is room for it beside the page, and as a
   // button where there is not, as in a narrow preview. A reader who hid or
@@ -111,6 +125,17 @@ export default {
     choose(index) {
       this.current = index
       this.keep()
+    },
+    // Ask the server to open the step's file in the editor. Where it cannot,
+    // the card says to find the file instead, and stops offering the button.
+    async openFile(file) {
+      this.opening = 'busy'
+      try {
+        const res = await fetch(`/_demo/open?file=${encodeURIComponent(file)}`, { method: 'POST' })
+        this.opening = res.ok ? null : 'failed'
+      } catch {
+        this.opening = 'failed'
+      }
     },
     keep() {
       try {
@@ -231,6 +256,24 @@ export default {
   color: #1c2b28;
   font-size: 0.8125rem;
   word-break: break-word;
+}
+.demo-guide__open {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #108775;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b6457;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-guide__open:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.demo-guide__note {
+  color: #5b5b5b;
+  font-size: 0.9em;
 }
 .demo-guide__body code {
   display: block;
