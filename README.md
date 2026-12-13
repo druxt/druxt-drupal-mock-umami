@@ -8,16 +8,16 @@
 # Druxt on decoupled-drupal-mock: Umami
 
 [![CI](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml/badge.svg?branch=0.x)](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml)
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=components/druxt/entity/node/recipe/Full.vue)
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A [Druxt](https://druxtjs.org) site with Drupal's Umami demo content and no Drupal site, in the look of the [Umami demo](https://umami.demo.druxtjs.org). The backend is the Umami preset of [decoupled-drupal-mock](https://github.com/Decipher/decoupled-drupal-mock): Drupal 11's JSON:API, Decoupled Router and menu responses, recorded from a real install and served by the mock.
 
-[![The Umami demo's borscht recipe, rendered by Druxt from the mock](.github/poster.png)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=components/druxt/entity/node/recipe/Full.vue)
+[![The Umami demo's borscht recipe, rendered by Druxt from the mock](.github/poster.png)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
 
 ## Try it in StackBlitz
 
-[Open it in StackBlitz](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=components/druxt/entity/node/recipe/Full.vue). The first start takes a couple of minutes: StackBlitz installs the packages, starts the mock and builds the site in your browser. It opens on the recipe page's component. Change it and every recipe follows.
+[Open it in StackBlitz](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md). The first start takes a couple of minutes: StackBlitz installs the packages, starts the mock and builds the site in your browser. It opens on [DEMO.md](DEMO.md), a short guide with five things to try, and the site shows the same steps on a "Try this demo" card in its corner.
 
 ## Run it locally
 
@@ -48,14 +48,15 @@ The site has three layers. Each one builds on the one before it.
 
 Themes are the design in [druxt/druxt.js#121](https://github.com/druxt/druxt.js/issues/121). [The theme's README](theme-umami/README.md) covers what it provides and how to override it.
 
-| Path                                        | Purpose                                                                                                                                |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `nuxt.config.js`                            | Druxt pointed at the mock, the proxy for JSON:API, the Decoupled Router and Drupal's files, and the theme.                             |
-| `components/`                               | The site's overrides of the theme's components.                                                                                        |
-| `theme-umami/`                              | The theme, as an npm workspace, so its files are plain files here and in StackBlitz's editor.                                          |
-| `scripts/dev.mjs`                           | Starts the mock and Nuxt together, and stops both when either stops.                                                                   |
-| `vendor/druxt-ui-mami-0.1.0-62331ca.tgz`    | `druxt-ui-mami`, packed from commit `62331ca` on its `0.x` branch. It isn't on npm yet, and StackBlitz can't install a GitHub tarball. |
-| `overlays/language-routing-patches.json.gz` | Recorded responses for two patches Druxt needs to resolve `/es` paths, which the preset doesn't include.                               |
+| Path                                        | Purpose                                                                                                                                                                                               |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nuxt.config.js`                            | Druxt pointed at the mock, the proxy for JSON:API, the Decoupled Router and Drupal's files, and the theme.                                                                                            |
+| `components/`                               | The site's overrides of the theme's components.                                                                                                                                                       |
+| `DEMO.md` and `demo/`                       | The guide for a first visit. `demo/` is demo mode, a small Nuxt module that adds the "Try this demo" card, with its steps in `demo/steps.json`. Set `demo: false` in `nuxt.config.js` to turn it off. |
+| `theme-umami/`                              | The theme, as an npm workspace, so its files are plain files here and in StackBlitz's editor.                                                                                                         |
+| `scripts/dev.mjs`                           | Starts the mock and Nuxt together, and stops both when either stops.                                                                                                                                  |
+| `vendor/druxt-ui-mami-0.1.0-62331ca.tgz`    | `druxt-ui-mami`, packed from commit `62331ca` on its `0.x` branch. It isn't on npm yet, and StackBlitz can't install a GitHub tarball.                                                                |
+| `overlays/language-routing-patches.json.gz` | Recorded responses for two patches Druxt needs to resolve `/es` paths, which the preset doesn't include.                                                                                              |
 
 To update `druxt-ui-mami`, run `npm pack --ignore-scripts` in a checkout of it, replace the file in `vendor/` and point `theme-umami/package.json` at the new file.
 

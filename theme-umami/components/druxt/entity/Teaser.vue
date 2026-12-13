@@ -1,3 +1,15 @@
+<!--
+  A teaser: one card in a list, such as the recipes on the front page.
+
+  TRY IT
+  Change the :title line below to
+      :title="'Fresh: ' + entity.attributes.title"
+  and save. Every card on the front page changes, with no reload.
+
+  `entity` is the content as Drupal's JSON:API sends it, so
+  entity.attributes holds its fields. The kicker and the meta line are worked
+  out in the script below.
+-->
 <template>
   <UmamiTeaser
     :kicker="kicker || ''"

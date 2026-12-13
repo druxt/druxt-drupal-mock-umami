@@ -2,8 +2,13 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/dev.mjs", "nuxt.config.js", "test/**/*.test.mjs"],
-      "project": ["scripts/**/*.mjs", "test/**/*.mjs", "components/**/*.vue"],
+      "entry": [
+        "scripts/dev.mjs",
+        "nuxt.config.js",
+        "demo/{module,plugin}.js",
+        "test/**/*.test.mjs",
+      ],
+      "project": ["scripts/**/*.mjs", "test/**/*.mjs", "components/**/*.vue", "demo/**/*.{js,vue}"],
       // None of these is imported by the site's own files. The mock's command
       // loads the preset's package by the preset's name. axios and webpack are
       // named so that the version installed at the root, which Druxt and
