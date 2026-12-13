@@ -1,7 +1,7 @@
 [
   {
     "title": "Change every card at once",
-    "body": "The cards on the front page are one Druxt component. Open the file, change the title line to the one below, and save. Every card changes as you save, with no reload.",
+    "body": "The cards on the front page are one Druxt component. Open the file, swap the line marked - for the line marked +, and save. Every card changes as you save, with no reload.",
     "file": "theme-umami/components/druxt/entity/Teaser.vue",
     "find": ":title=\"entity.attributes.title\"",
     "change": ":title=\"'Fresh: ' + entity.attributes.title\"",
@@ -10,9 +10,10 @@
   },
   {
     "title": "Change the recipe page",
-    "body": "This file is the site's own version of the recipe page, and it wins over the theme's. Delete the line below and save: the cooking times disappear from every recipe. Undo to bring them back.",
+    "body": "This file is the site's own version of the recipe page, and it wins over the theme's. Delete the line marked - and save: the cooking times disappear from every recipe. Undo to bring them back.",
     "file": "components/druxt/entity/node/recipe/Full.vue",
     "find": "<UmamiStatGrid :stats=\"stats\" />",
+    "remove": true,
     "to": "/recipes/borscht-with-pork-ribs",
     "go": "Go to a recipe"
   },

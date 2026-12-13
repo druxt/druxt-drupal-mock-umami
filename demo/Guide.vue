@@ -46,13 +46,21 @@
             <p v-if="step.file && opening === 'failed'" class="demo-guide__note" role="status">
               The editor did not open. Find the file in the list on the left.
             </p>
-            <p v-if="step.find">
+            <!-- An edit reads as a diff: the line to take out after a -, and
+                 the line to put in after a +. -->
+            <div v-if="step.find && (step.change || step.remove)" class="demo-guide__diff">
+              <code class="demo-guide__line demo-guide__line--out"
+                ><span class="demo-guide__sign" aria-hidden="true">-</span
+                ><span class="demo-guide__hidden">Take out: </span>{{ step.find }}</code
+              >
+              <code v-if="step.change" class="demo-guide__line demo-guide__line--in"
+                ><span class="demo-guide__sign" aria-hidden="true">+</span
+                ><span class="demo-guide__hidden">Put in: </span>{{ step.change }}</code
+              >
+            </div>
+            <p v-else-if="step.find">
               Find
               <code>{{ step.find }}</code>
-            </p>
-            <p v-if="step.change">
-              Change it to
-              <code>{{ step.change }}</code>
             </p>
             <p v-if="step.copy">
               Copy it to
@@ -256,6 +264,42 @@ export default {
   color: #1c2b28;
   font-size: 0.8125rem;
   word-break: break-word;
+}
+.demo-guide__diff {
+  margin: 0 0 0.5rem;
+  border: 1px solid #d5ddda;
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+.demo-guide__body .demo-guide__line {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+.demo-guide__body .demo-guide__line--out {
+  background: #fde8e8;
+  color: #7a1d1d;
+}
+.demo-guide__body .demo-guide__line--in {
+  background: #e3f6e9;
+  color: #14532d;
+}
+.demo-guide__sign {
+  flex: none;
+  font-weight: 700;
+  user-select: none;
+}
+.demo-guide__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .demo-guide__open {
   padding: 0.35rem 0.8rem;
