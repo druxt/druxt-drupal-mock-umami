@@ -10,6 +10,12 @@ export const localize = (path, langcode) => {
   return `/${langcode}${bare === '/' ? '' : bare}`
 }
 
+/** The home page in a language: the site's root for English, `/es` for Spanish. */
+export const homeOf = (path) => {
+  const langcode = langcodeOf(path)
+  return langcode === 'en' ? '/' : `/${langcode}`
+}
+
 /**
  * Where each language's version of the current page is. An entity keeps
  * its own alias per translation, so a prefix swap lands on a path Drupal

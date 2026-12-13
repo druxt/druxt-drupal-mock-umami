@@ -7,6 +7,7 @@
     :languages="languages"
     :path="$route.path"
     :tagline="$t('site.tagline')"
+    :to="home"
   >
     <template #menu="{ hide }">
       <DruxtMenu class="drawer__menu" component="nav" name="main">
@@ -29,7 +30,7 @@
 </template>
 
 <script>
-import { langSwitchMixin } from '../../utils/lang'
+import { homeOf, langSwitchMixin } from '../../utils/lang'
 
 /** The phone menu: Drupal's main menu and the language buttons, in the drawer. */
 export default {
@@ -37,5 +38,12 @@ export default {
   mixins: [langSwitchMixin],
 
   fetchKey: 'lang-switch-drawer',
+
+  computed: {
+    // The brand in the drawer leads to the home page in the page's language.
+    home() {
+      return homeOf(this.$route.path)
+    },
+  },
 }
 </script>
