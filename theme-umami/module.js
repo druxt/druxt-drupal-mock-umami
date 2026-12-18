@@ -108,10 +108,14 @@ module.exports = function DruxtThemeUmamiModule() {
 
   // Changing language keeps the reader where they were: the router fills
   // the store before it goes, and keeps the scroll position. A site with
-  // its own app/router.scrollBehavior.js keeps that.
+  // its own app/router.scrollBehavior.js, or router.scrollBehavior in its
+  // config, keeps that.
   options.plugins.push(r('plugins/lang-switch.client.js'))
   const appDir = path.resolve(options.srcDir, (options.dir || {}).app || 'app')
-  if (!fs.existsSync(path.join(appDir, 'router.scrollBehavior.js'))) {
+  const ownScroll =
+    (options.router || {}).scrollBehavior ||
+    fs.existsSync(path.join(appDir, 'router.scrollBehavior.js'))
+  if (!ownScroll) {
     this.addTemplate({
       src: r('templates/router.scrollBehavior.js'),
       fileName: 'router.scrollBehavior.js',

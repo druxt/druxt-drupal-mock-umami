@@ -30,4 +30,13 @@ export const languageSwitch = {
     this.path = null
     return hit
   },
+
+  /**
+   * Whether the router keeps the scroll position for the navigation to
+   * `path`: a language switch does, unless the browser has a position saved
+   * for it, as on Back and Forward.
+   */
+  keeps(path, savedPosition) {
+    return this.take(path) && !savedPosition
+  },
 }

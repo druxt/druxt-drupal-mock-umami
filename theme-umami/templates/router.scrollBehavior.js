@@ -26,7 +26,7 @@ export default function (to, from, savedPosition) {
   let position = false
   const isRouteChanged = to !== from
 
-  if (languageSwitch.take(to.path)) {
+  if (languageSwitch.keeps(to.path, savedPosition)) {
     return false
   } else if (savedPosition) {
     position = savedPosition

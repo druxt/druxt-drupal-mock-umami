@@ -117,9 +117,10 @@ const zoneRegion = (langcode, timeZone) => {
 export function flagFor(langcode, languages, { windows = false, timeZone } = {}) {
   let region = zoneRegion(langcode, timeZone)
   for (const tag of region ? [] : languages || []) {
-    const [lang, country] = String(tag).split('-')
+    // A tag can name a script before its region, as en-Latn-US does.
+    const [lang, ...subtags] = String(tag).split('-')
     if (lang.toLowerCase() !== langcode) continue
-    const code = String(country || '').toUpperCase()
+    const code = String(subtags.find((subtag) => subtag.length === 2) || '').toUpperCase()
     if (COUNTRIES.has(code)) {
       region = code
       break

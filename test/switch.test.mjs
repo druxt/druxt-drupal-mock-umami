@@ -39,3 +39,20 @@ describe('a language switch', () => {
     )
   })
 })
+
+describe('the scroll position', () => {
+  test('stays where it is for a language switch', () => {
+    languageSwitch.claim('/es/recetas/crema-catalana', '/en/recipes/crema-catalana')
+    expect(languageSwitch.keeps('/es/recetas/crema-catalana')).toBe(true)
+  })
+
+  test('is the saved one on Back or Forward, even to the other language', () => {
+    languageSwitch.claim('/es/recetas/crema-catalana', '/en/recipes/crema-catalana')
+    expect(languageSwitch.keeps('/es/recetas/crema-catalana', { x: 0, y: 1200 })).toBe(false)
+    expect(languageSwitch.path).toBeNull()
+  })
+
+  test('is left to the router for any other navigation', () => {
+    expect(languageSwitch.keeps('/en/articles')).toBe(false)
+  })
+})
