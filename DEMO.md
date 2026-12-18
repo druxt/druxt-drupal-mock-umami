@@ -72,10 +72,10 @@ and Druxt cannot tell the difference.
 
 Open: nuxt.config.js
 
-The "proxy" section near the end sends the site's Drupal requests to the
-mock, with lines such as this one:
+The "druxt" section points Druxt at the mock with this line, and Druxt sends
+each language's requests there through the site's own address:
 
-    '/en/jsonapi': backend
+    baseUrl: backend
 
 To see one of those answers, replace everything after the site's address
 with:

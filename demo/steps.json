@@ -26,7 +26,7 @@
     "title": "See what Drupal sends",
     "body": "There is no Drupal site here. A mock replays the answers a real Drupal gave, and Druxt cannot tell the difference. The link shows the recipes as Drupal's JSON:API sends them. The file shows how the site reaches the mock.",
     "file": "nuxt.config.js",
-    "find": "'/en/jsonapi': backend",
+    "find": "baseUrl: backend",
     "href": "/en/jsonapi/node/recipe",
     "go": "Open the recipes as JSON"
   },
