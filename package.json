@@ -33,7 +33,7 @@
     "druxt-site": "0.15.1",
     "druxt-theme-umami": "0.1.0",
     "nuxt": "2.18.1",
-    "webpack": "4.47.0"
+    "webpack": "5.114.1"
   },
   "engines": {
     "node": ">=18"
