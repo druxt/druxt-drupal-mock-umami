@@ -7,14 +7,24 @@ const ES = '/es/recetas/crema-catalana'
 /** A router that runs its guards the way Vue Router 3 does, one at a time. */
 const fakeRouter = () => {
   const hooks = { before: [], after: [], error: [] }
+  const history = { pending: null }
   return {
     hooks,
+    history,
     beforeEach: (fn) => hooks.before.push(fn),
     afterEach: (fn) => hooks.after.push(fn),
     onError: (fn) => hooks.error.push(fn),
     /** Runs the guard, and resolves with what it passed to next. */
     guard: (to, from) =>
-      new Promise((resolve) => hooks.before[0]({ path: to }, { path: from }, resolve)),
+      new Promise((resolve) => {
+        history.pending = { path: to }
+        hooks.before[0](history.pending, { path: from }, resolve)
+      }),
+    /**
+     * A link to the page that is showing: Vue Router makes it the pending
+     * navigation, then rejects it as a duplicate before any guard runs.
+     */
+    duplicate: (path) => (history.pending = { path }),
     after: (to) => Promise.all(hooks.after.map((fn) => fn({ path: to }))),
   }
 }
@@ -81,6 +91,17 @@ describe('a language switch', () => {
     expect(body.style).toEqual({ minHeight: '', overflowAnchor: '' })
     release({})
     expect(await pending).toBe(false)
+  })
+
+  test('lets go when a link to the page showing cancels it while it fetches', async () => {
+    let release
+    const dispatch = () => new Promise((resolve) => (release = resolve))
+    const { router, body } = setup({ dispatch })
+    const pending = router.guard(ES, EN)
+    router.duplicate(EN)
+    release({})
+    expect(await pending).toBe(false)
+    expect(body.style).toEqual({ minHeight: '', overflowAnchor: '' })
   })
 
   test('lets go when the navigation fails', async () => {
