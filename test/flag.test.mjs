@@ -18,6 +18,12 @@ test('a regional tag for the language picks its flag', () => {
   assert.equal(region('es', ['es-AR']), 'AR')
 })
 
+test('a script subtag before the region is skipped', () => {
+  assert.equal(region('en', ['en-Latn-US']), 'US')
+  assert.equal(region('es', ['es-Latn-MX']), 'MX')
+  assert.equal(region('es', ['es-419']), 'ES')
+})
+
 test('the first regional tag for the language wins', () => {
   assert.equal(region('en', ['es-MX', 'en-AU']), 'AU')
   assert.equal(region('es', ['es-MX', 'en-AU']), 'MX')

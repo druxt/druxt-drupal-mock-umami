@@ -94,6 +94,11 @@ describe('language switch', () => {
     writeFileSync(join(site, 'app', 'router.scrollBehavior.js'), '')
     expect(scrollTemplate(install())).toBeUndefined()
   })
+
+  test('leaves the scrolling to a site that configures its own', () => {
+    const scrollBehavior = () => ({ x: 0, y: 0 })
+    expect(scrollTemplate(install({ router: { scrollBehavior } }))).toBeUndefined()
+  })
 })
 
 describe('components', () => {
@@ -139,7 +144,9 @@ describe('wrappers', () => {
       ],
     ])
     expect(wrappers(container)[0].options.source()).toBe(
-      `${themeFrom(join(site, '.nuxt', 'druxt-theme-umami'))}/components/druxt/entity/node/recipe/Full.vue`
+      `${themeFrom(
+        join(site, '.nuxt', 'druxt-theme-umami')
+      )}/components/druxt/entity/node/recipe/Full.vue`
     )
   })
 

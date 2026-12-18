@@ -24,6 +24,8 @@ opencode
 pipx
 recetas
 reflows
+subtag
+subtags
 toggleable
 vars
 webcontainer
