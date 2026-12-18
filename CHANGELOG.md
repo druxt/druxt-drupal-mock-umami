@@ -7,6 +7,16 @@ Changes to this demo are recorded here. The format is
 
 ### Added
 
+- A flag beside each language in the language switch, for the visitor's own
+  country: the clock's time zone, then the browser's languages, decide it, so
+  a reader in Australia sees Australia's flag beside English. Nothing leaves
+  the browser to find this out. On Windows, which draws a flag emoji as two
+  letters, the flag is an image.
+- Changing language keeps the reader where they were on the page. The
+  recipe or article in the other language is fetched before the page
+  changes, and the page holds its height until the new one is in.
+- From tablet width the language switch is in the masthead, so changing
+  language doesn't need the menu.
 - A guide for a first visit. `DEMO.md` welcomes a reader and gives five things
   to try, in plain text that reads well unrendered, and StackBlitz opens on it.
   Demo mode puts the same steps on a "Try this demo" card in the corner of the
