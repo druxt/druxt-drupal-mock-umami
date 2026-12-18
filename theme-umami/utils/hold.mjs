@@ -13,7 +13,7 @@ import { languageSwitch } from './switch.mjs'
  * page fetches as it always has.
  *
  * @param {object} context
- * @param {object} context.router - The app's Vue Router.
+ * @param {object} context.router - The app's Vue Router 3.
  * @param {object} context.store - The app's Vuex store.
  * @param {Function} context.nextTick - Resolves after Vue's next update.
  * @param {Document} context.doc - The document.
@@ -83,8 +83,14 @@ export function holdOnSwitch({ router, store, nextTick, doc, win, quiet = 250, m
     } catch (e) {
       // The page fetches its own content, as after any navigation.
     }
-    // Another navigation may have started while this one fetched.
-    if (hold !== mine) return next(false)
+    // Another navigation may have started while this one fetched. A link to
+    // the page showing never reaches this guard: Vue Router makes it the
+    // pending navigation, rejects it as a duplicate, and this switch is
+    // cancelled with no afterEach or onError to let go.
+    if (hold !== mine || router.history.pending !== to) {
+      letGo(mine)
+      return next(false)
+    }
     next()
   })
 
