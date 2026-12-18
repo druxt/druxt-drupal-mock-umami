@@ -13,7 +13,7 @@
 
 A [Druxt](https://druxtjs.org) site with Drupal's Umami demo content and no Drupal site, in the look of the [Umami demo](https://umami.demo.druxtjs.org). The backend is the Umami preset of [decoupled-drupal-mock](https://github.com/Decipher/decoupled-drupal-mock): Drupal 11's JSON:API, Decoupled Router and menu responses, recorded from a real install and served by the mock.
 
-[![The Umami demo's borscht recipe, rendered by Druxt from the mock](.github/poster.png)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
+[![The Umami demo's vegan brownies recipe, with a flag beside each language, rendered by Druxt from the mock](.github/poster.png)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
 
 ## Try it in StackBlitz
 
