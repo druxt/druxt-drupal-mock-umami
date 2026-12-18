@@ -55,7 +55,7 @@ Themes are the design in [druxt/druxt.js#121](https://github.com/druxt/druxt.js/
 | `DEMO.md` and `demo/`                       | The guide for a first visit. `demo/` is demo mode, a small Nuxt module that adds the "Try this demo" card, with its steps in `demo/steps.json`. Set `demo: false` in `nuxt.config.js` to turn it off. |
 | `theme-umami/`                              | The theme, as an npm workspace, so its files are plain files here and in StackBlitz's editor.                                                                                                         |
 | `scripts/dev.mjs`                           | Starts the mock and Nuxt together, and stops both when either stops.                                                                                                                                  |
-| `vendor/druxt-ui-mami-0.1.0-62331ca.tgz`    | `druxt-ui-mami`, packed from commit `62331ca` on its `0.x` branch. It isn't on npm yet, and StackBlitz can't install a GitHub tarball.                                                                |
+| `vendor/druxt-ui-mami-0.1.0-971cbc9.tgz`    | `druxt-ui-mami`, packed from commit `971cbc9` on its `feature/language-flags` branch. It isn't on npm yet, and StackBlitz can't install a GitHub tarball.                                             |
 | `overlays/language-routing-patches.json.gz` | Recorded responses for two patches Druxt needs to resolve `/es` paths, which the preset doesn't include.                                                                                              |
 
 To update `druxt-ui-mami`, run `npm pack --ignore-scripts` in a checkout of it, replace the file in `vendor/` and point `theme-umami/package.json` at the new file.
