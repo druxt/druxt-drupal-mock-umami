@@ -2,7 +2,7 @@
   "name": "druxt-drupal-mock-umami",
   "private": true,
   "description": "A Druxt site on decoupled-drupal-mock's Umami preset: Drupal's answers, with no Drupal site.",
-  "packageManager": "npm@10.9.2",
+  "packageManager": "npm@10.9.11",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/dev.mjs build",
@@ -27,16 +27,16 @@
     "theme-umami"
   ],
   "dependencies": {
-    "axios": "0.34.0",
-    "decoupled-drupal-mock": "1.0.0-alpha.3",
-    "decoupled-drupal-mock-umami": "1.0.0-alpha.3",
-    "druxt-site": "0.15.1",
+    "axios": "0.36.0",
+    "decoupled-drupal-mock": "1.0.0-alpha.5",
+    "decoupled-drupal-mock-umami": "1.0.0-alpha.5",
+    "druxt-site": "0.15.2",
     "druxt-theme-umami": "0.1.0",
     "nuxt": "2.18.1",
     "webpack": "4.47.0"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18.20.8"
   },
   "license": "MIT"
 }

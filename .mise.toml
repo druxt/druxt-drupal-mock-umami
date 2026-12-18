@@ -2,7 +2,7 @@
 # The demo itself runs on Node 18 and later, as package.json says. The lint and
 # test tools in tools/ need this one.
 [tools]
-node = "22"
+node = "22.24.0"
 
 [tasks.dev]
 description = "Start the mock and the site, on port 3000."
