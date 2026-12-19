@@ -29,6 +29,16 @@ Changes to this demo are recorded here. The format is
 - `tools/`, a package of its own for the lint and test tools. The root package
   stays what a visitor needs, so the demo's install on StackBlitz is unchanged.
 
+### Changed
+
+- The site runs on the Druxt 0.26.0 development build, `druxt-site`
+  0.16.0-dev, and on decoupled-drupal-mock 1.0.0-alpha.5, which records Drupal
+  11.5 with Decoupled Router 2.1.0. Druxt reads each language's URL prefix
+  from the mock at build and proxies JSON:API and the Decoupled Router under
+  it, so `nuxt.config.js` proxies only Drupal's files. Step 4 of the guide
+  points at the `baseUrl` line. `axios` moves to 0.35.0, which Druxt 0.26.0
+  needs.
+
 ### Fixed
 
 - Stopping the demo stops the mock and Nuxt. Each was started through `npx`,
