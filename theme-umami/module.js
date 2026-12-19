@@ -8,7 +8,8 @@ const slashes = (file) => file.split(path.sep).join('/')
  * DruxtThemeUmami: the Umami demo as a Druxt theme for a Nuxt 2 site.
  *
  * Adds druxt-ui-mami, for the look and the `Umami*` components, then this
- * theme's Druxt wrappers, its `App*` components, its layouts and its words.
+ * theme's Druxt wrappers, its `App*` components, its layouts, its words and
+ * its language switch.
  *
  * Everything the theme adds gives way to the site:
  * - Its components are registered at level 1. @nuxt/components keeps the
@@ -104,6 +105,23 @@ module.exports = function DruxtThemeUmamiModule() {
 
   // The frontend's own words, in English and Spanish.
   options.plugins.push(r('plugins/i18n.js'))
+
+  // Changing language keeps the reader where they were: the router fills
+  // the store before it goes, and keeps the scroll position. A site with
+  // its own app/router.scrollBehavior.js, or router.scrollBehavior in its
+  // config, keeps that.
+  options.plugins.push(r('plugins/lang-switch.client.js'))
+  const appDir = path.resolve(options.srcDir, (options.dir || {}).app || 'app')
+  const ownScroll =
+    (options.router || {}).scrollBehavior ||
+    fs.existsSync(path.join(appDir, 'router.scrollBehavior.js'))
+  if (!ownScroll) {
+    this.addTemplate({
+      src: r('templates/router.scrollBehavior.js'),
+      fileName: 'router.scrollBehavior.js',
+      options: { switchModule: slashes(r('utils/switch.mjs')) },
+    })
+  }
 }
 
 module.exports.meta = require('./package.json')

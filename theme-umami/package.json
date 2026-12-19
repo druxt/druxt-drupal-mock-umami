@@ -22,7 +22,7 @@
     "theme"
   ],
   "dependencies": {
-    "druxt-ui-mami": "file:../vendor/druxt-ui-mami-0.1.0-62331ca.tgz",
+    "druxt-ui-mami": "file:../vendor/druxt-ui-mami-0.1.0-3b85720.tgz",
     "vue-i18n": "8.28.2"
   },
   "peerDependencies": {
