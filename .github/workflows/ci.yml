@@ -153,7 +153,7 @@ jobs:
 
       - name: Lint shell
         if: ${{ !cancelled() }}
-        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/*
+        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh
 
       - name: Lint YAML
         if: ${{ !cancelled() }}
@@ -211,3 +211,29 @@ jobs:
 
       - name: Build the site against the mock
         run: npm run build
+
+  # The codespace a reader opens from the README's badge: build it as
+  # Codespaces does, then start the site in it and wait for the recipe page.
+  # `devcontainer up` would run postAttachCommand and wait on the dev server,
+  # which never exits, so it skips that and smoke.sh starts the site instead.
+  # GitHub only, since GitLab's runners have no Docker to build it with.
+  devcontainer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install the Dev Container CLI
+        run: npm install -g @devcontainers/cli@0.93.0
+
+      - name: Build the devcontainer and install the site in it
+        run: devcontainer up --workspace-folder . --skip-post-attach
+
+      - name: Start the site and check the recipe page
+        run: devcontainer exec --workspace-folder . bash .devcontainer/smoke.sh

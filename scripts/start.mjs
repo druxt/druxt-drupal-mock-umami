@@ -175,14 +175,49 @@ export const ready = async ({ url = `${MOCK}/jsonapi`, attempts = 120, wait = 50
 }
 
 /**
+ * Whether an address answers at all, a redirect or an error page included,
+ * within a time limit.
+ *
+ * @param {string} url - The address.
+ * @param {number} timeout - Milliseconds to wait for an answer.
+ * @returns {Promise<boolean>} True when it answers in time.
+ */
+const answers = (url, timeout) =>
+  fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeout) }).then(
+    () => true,
+    () => false
+  )
+
+/**
+ * Whether the demo is already running: its mock answers, and so does the site
+ * at the address it would report. A codespace runs `npm run dev` each time the
+ * reader reconnects, while the demo started the last time may still be running.
+ *
+ * @param {object} [options] - Where to ask.
+ * @param {string} [options.url] - The mock's address.
+ * @param {string} [options.site] - The site's address.
+ * @param {number} [options.timeout] - Milliseconds to wait for each to answer.
+ * @returns {Promise<boolean>} True when both answer.
+ */
+export const running = async ({ url = `${MOCK}/jsonapi`, site, timeout = 1000 } = {}) =>
+  (await answers(url, timeout)) && (await answers(site, timeout))
+
+/**
  * Starts the mock, then Nuxt, with the loading page in front where it can be.
  *
  * @param {string[]} argv - Nuxt's arguments.
  * @param {object} [parts] - The pieces it works with, which a test replaces.
  */
 export const main = async (argv, parts = {}) => {
-  const use = { hold, spare, run, ready, together, command, ...parts }
+  const use = { running, log: console.log, hold, spare, run, ready, together, command, ...parts }
   const asked = plan(argv)
+  // Starting a second demo would fail on the mock's port, with advice about
+  // naming another port that does not apply, while the first one still serves.
+  const site = `http://${asked.host}:${asked.port}/`
+  if (asked.front && (await use.running({ site }))) {
+    use.log(`The demo is already running: open ${site}`)
+    return
+  }
   // The site's port opens before the mock's, so a preview that shows the first
   // port to open shows the loading page, not the mock's "not found".
   // Nuxt listens behind the page, on the next port that is free. When the

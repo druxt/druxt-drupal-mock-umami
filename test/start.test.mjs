@@ -6,7 +6,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { command, main, nuxtArgs, plan, ready, run, take, together } from '../scripts/start.mjs'
+import {
+  command,
+  main,
+  nuxtArgs,
+  plan,
+  ready,
+  run,
+  running,
+  take,
+  together,
+} from '../scripts/start.mjs'
 
 describe('take', () => {
   test('takes an option by its long name', () => {
@@ -364,6 +374,59 @@ describe('ready', () => {
   })
 })
 
+// A codespace runs `npm run dev` each time the reader reconnects, while the
+// demo from the last time may still be running.
+describe('running', () => {
+  const servers = []
+  /** Starts a server on a free port, and gives its address. */
+  const serve = async (handler) => {
+    const server = createServer(handler)
+    servers.push(server)
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    return `http://127.0.0.1:${server.address().port}`
+  }
+  /** An address with nothing listening on it. */
+  const closed = async () => {
+    const server = createServer()
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = `http://127.0.0.1:${server.address().port}`
+    await new Promise((resolve) => server.close(resolve))
+    return address
+  }
+  afterEach(async () => {
+    for (const server of servers.splice(0)) {
+      server.closeAllConnections?.()
+      await new Promise((resolve) => server.close(resolve))
+    }
+  })
+
+  test('is true when the mock and the site both answer, a redirect included', async () => {
+    const url = `${await serve((request, response) => response.end())}/jsonapi`
+    const site = await serve((request, response) => {
+      response.writeHead(302, { Location: '/en' })
+      response.end()
+    })
+    await expect(running({ url, site })).resolves.toBe(true)
+  })
+
+  test('is false when only the mock answers', async () => {
+    const url = `${await serve((request, response) => response.end())}/jsonapi`
+    await expect(running({ url, site: await closed() })).resolves.toBe(false)
+  })
+
+  test('is false when nothing is listening', async () => {
+    await expect(running({ url: await closed(), site: await closed() })).resolves.toBe(false)
+  })
+
+  test('gives up quickly on a port that never answers', async () => {
+    const url = `${await serve(() => {})}/jsonapi`
+    const site = await serve((request, response) => response.end())
+    const started = Date.now()
+    await expect(running({ url, site, timeout: 100 })).resolves.toBe(false)
+    expect(Date.now() - started).toBeLessThan(2000)
+  })
+})
+
 describe('main', () => {
   // The host comes from the environment when no argument names one, so the
   // shell running the tests must not choose it.
@@ -382,7 +445,7 @@ describe('main', () => {
   })
 
   /** The pieces main works with, each recording what it was asked. */
-  const parts = ({ sparePort = 3001, holds = true } = {}) => {
+  const parts = ({ sparePort = 3001, holds = true, already = false } = {}) => {
     const calls = []
     const front = {
       say: (line) => calls.push(['say', line]),
@@ -390,6 +453,8 @@ describe('main', () => {
     }
     return {
       calls,
+      running: async (where) => (calls.push(['running', where]), already),
+      log: (line) => calls.push(['log', line]),
       spare: async (...args) => (calls.push(['spare', ...args]), sparePort),
       hold: async (site) => {
         calls.push(['hold', site])
@@ -426,6 +491,7 @@ describe('main', () => {
     const use = parts()
     await main([], use)
     expect(use.calls).toEqual([
+      ['running', { site: 'http://localhost:3000/' }],
       ['spare', 3001, [3005]],
       ['hold', { port: 3000, host: 'localhost', inner: 3001 }],
       ['add', mock],
@@ -439,7 +505,7 @@ describe('main', () => {
   test('holds the port and the host Nuxt was given', async () => {
     const use = parts({ sparePort: 4003 })
     await main(['dev', '-p', '4000', '-H', '0.0.0.0'], use)
-    expect(use.calls.slice(0, 2)).toEqual([
+    expect(use.calls.slice(1, 3)).toEqual([
       ['spare', 4001, [3005]],
       ['hold', { port: 4000, host: '0.0.0.0', inner: 4003 }],
     ])
@@ -453,6 +519,7 @@ describe('main', () => {
     const use = parts({ sparePort: null })
     await main(['dev', '--port', '4000'], use)
     expect(use.calls).toEqual([
+      ['running', { site: 'http://localhost:4000/' }],
       ['spare', 4001, [3005]],
       ['add', mock],
       ['ready'],
@@ -463,8 +530,24 @@ describe('main', () => {
   test('starts Nuxt as asked when the port cannot be held', async () => {
     const use = parts({ holds: false })
     await main(['dev', '--port', '4000'], use)
-    expect(use.calls.map(([name]) => name)).toEqual(['spare', 'hold', 'add', 'ready', 'add'])
+    expect(use.calls.map(([name]) => name)).toEqual([
+      'running',
+      'spare',
+      'hold',
+      'add',
+      'ready',
+      'add',
+    ])
     expect(use.calls.at(-1)).toEqual(['add', nuxt(['dev', '--port', '4000'])])
+  })
+
+  test('leaves a demo that is already running alone, and says where it is', async () => {
+    const use = parts({ already: true })
+    await main([], use)
+    expect(use.calls).toEqual([
+      ['running', { site: 'http://localhost:3000/' }],
+      ['log', 'The demo is already running: open http://localhost:3000/'],
+    ])
   })
 
   test('has no loading page for a build', async () => {
