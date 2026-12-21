@@ -28,8 +28,8 @@
   ],
   "dependencies": {
     "axios": "0.34.0",
-    "decoupled-drupal-mock": "1.0.0-alpha.3",
-    "decoupled-drupal-mock-umami": "1.0.0-alpha.3",
+    "decoupled-drupal-mock": "1.0.0-alpha.5",
+    "decoupled-drupal-mock-umami": "1.0.0-alpha.5",
     "druxt-site": "0.15.1",
     "druxt-theme-umami": "0.1.0",
     "nuxt": "2.18.1",
