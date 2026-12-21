@@ -1,0 +1,25 @@
+{
+  "name": "Druxt Umami demo",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": "npm run dev",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Umami demo",
+      "onAutoForward": "openPreview"
+    },
+    "3005": {
+      "label": "Drupal mock",
+      "onAutoForward": "silent"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["DEMO.md"]
+    },
+    "vscode": {
+      "extensions": ["Vue.volar"]
+    }
+  }
+}
