@@ -37,6 +37,18 @@ describe('the Codespaces devcontainer', () => {
     expect(portsAttributes['3005'].onAutoForward).toBe('silent')
   })
 
+  // `devcontainer up` runs postAttachCommand and waits for it, and that starts
+  // the dev server, which never exits: CI has to skip it and start the site
+  // with the smoke check instead, with a timeout in case anything else waits.
+  test('CI builds it without waiting on the dev server', () => {
+    const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8')
+    const job = workflow.slice(workflow.indexOf('\n  devcontainer:\n'))
+    expect(job).toMatch(/^ {4}timeout-minutes: \d+$/m)
+    expect(job).toContain('devcontainer up --workspace-folder . --skip-post-attach')
+    expect(job).toContain('devcontainer exec --workspace-folder . bash .devcontainer/smoke.sh')
+    expect(job).not.toContain('devcontainers/ci@')
+  })
+
   test('adds no contributor tooling', () => {
     const { customizations, hostRequirements } = config()
     expect(customizations.vscode.extensions).toEqual(['Vue.volar'])

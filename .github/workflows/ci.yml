@@ -213,17 +213,27 @@ jobs:
         run: npm run build
 
   # The codespace a reader opens from the README's badge: build it as
-  # Codespaces does, start the site in it, and wait for the recipe page. GitHub
-  # only, since GitLab's runners have no Docker to build it with.
+  # Codespaces does, then start the site in it and wait for the recipe page.
+  # `devcontainer up` would run postAttachCommand and wait on the dev server,
+  # which never exits, so it skips that and smoke.sh starts the site instead.
+  # GitHub only, since GitLab's runners have no Docker to build it with.
   devcontainer:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
-      - name: Build the devcontainer, start the site and check the recipe page
-        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          push: never
-          runCmd: bash .devcontainer/smoke.sh
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install the Dev Container CLI
+        run: npm install -g @devcontainers/cli@0.93.0
+
+      - name: Build the devcontainer and install the site in it
+        run: devcontainer up --workspace-folder . --skip-post-attach
+
+      - name: Start the site and check the recipe page
+        run: devcontainer exec --workspace-folder . bash .devcontainer/smoke.sh
