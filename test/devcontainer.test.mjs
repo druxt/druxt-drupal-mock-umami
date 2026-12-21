@@ -52,6 +52,9 @@ describe('the Codespaces devcontainer', () => {
   test('adds no contributor tooling', () => {
     const { customizations, hostRequirements } = config()
     expect(customizations.vscode.extensions).toEqual(['Vue.volar'])
+    // The Vue extension opens a welcome page of its own on first start, over
+    // the guide, saying no Vue project is open.
+    expect(customizations.vscode.settings['vue.welcome.show']).toBe(false)
     expect(hostRequirements).toBeUndefined()
   })
 })

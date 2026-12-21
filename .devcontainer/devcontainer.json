@@ -19,7 +19,10 @@
       "openFiles": ["DEMO.md"]
     },
     "vscode": {
-      "extensions": ["Vue.volar"]
+      "extensions": ["Vue.volar"],
+      "settings": {
+        "vue.welcome.show": false
+      }
     }
   }
 }

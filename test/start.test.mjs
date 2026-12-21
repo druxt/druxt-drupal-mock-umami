@@ -377,20 +377,53 @@ describe('ready', () => {
 // A codespace runs `npm run dev` each time the reader reconnects, while the
 // demo from the last time may still be running.
 describe('running', () => {
-  test('is true when the mock already answers', async () => {
-    const server = createServer((request, response) => response.end())
+  const servers = []
+  /** Starts a server on a free port, and gives its address. */
+  const serve = async (handler) => {
+    const server = createServer(handler)
+    servers.push(server)
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const url = `http://127.0.0.1:${server.address().port}/jsonapi`
-    await expect(running({ url })).resolves.toBe(true)
+    return `http://127.0.0.1:${server.address().port}`
+  }
+  /** An address with nothing listening on it. */
+  const closed = async () => {
+    const server = createServer()
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = `http://127.0.0.1:${server.address().port}`
     await new Promise((resolve) => server.close(resolve))
+    return address
+  }
+  afterEach(async () => {
+    for (const server of servers.splice(0)) {
+      server.closeAllConnections?.()
+      await new Promise((resolve) => server.close(resolve))
+    }
+  })
+
+  test('is true when the mock and the site both answer, a redirect included', async () => {
+    const url = `${await serve((request, response) => response.end())}/jsonapi`
+    const site = await serve((request, response) => {
+      response.writeHead(302, { Location: '/en' })
+      response.end()
+    })
+    await expect(running({ url, site })).resolves.toBe(true)
+  })
+
+  test('is false when only the mock answers', async () => {
+    const url = `${await serve((request, response) => response.end())}/jsonapi`
+    await expect(running({ url, site: await closed() })).resolves.toBe(false)
   })
 
   test('is false when nothing is listening', async () => {
-    const server = createServer()
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-    const url = `http://127.0.0.1:${server.address().port}/jsonapi`
-    await new Promise((resolve) => server.close(resolve))
-    await expect(running({ url })).resolves.toBe(false)
+    await expect(running({ url: await closed(), site: await closed() })).resolves.toBe(false)
+  })
+
+  test('gives up quickly on a port that never answers', async () => {
+    const url = `${await serve(() => {})}/jsonapi`
+    const site = await serve((request, response) => response.end())
+    const started = Date.now()
+    await expect(running({ url, site, timeout: 100 })).resolves.toBe(false)
+    expect(Date.now() - started).toBeLessThan(2000)
   })
 })
 
@@ -420,7 +453,7 @@ describe('main', () => {
     }
     return {
       calls,
-      running: async () => (calls.push(['running']), already),
+      running: async (where) => (calls.push(['running', where]), already),
       log: (line) => calls.push(['log', line]),
       spare: async (...args) => (calls.push(['spare', ...args]), sparePort),
       hold: async (site) => {
@@ -458,7 +491,7 @@ describe('main', () => {
     const use = parts()
     await main([], use)
     expect(use.calls).toEqual([
-      ['running'],
+      ['running', { site: 'http://localhost:3000/' }],
       ['spare', 3001, [3005]],
       ['hold', { port: 3000, host: 'localhost', inner: 3001 }],
       ['add', mock],
@@ -486,7 +519,7 @@ describe('main', () => {
     const use = parts({ sparePort: null })
     await main(['dev', '--port', '4000'], use)
     expect(use.calls).toEqual([
-      ['running'],
+      ['running', { site: 'http://localhost:4000/' }],
       ['spare', 4001, [3005]],
       ['add', mock],
       ['ready'],
@@ -512,7 +545,7 @@ describe('main', () => {
     const use = parts({ already: true })
     await main([], use)
     expect(use.calls).toEqual([
-      ['running'],
+      ['running', { site: 'http://localhost:3000/' }],
       ['log', 'The demo is already running: open http://localhost:3000/'],
     ])
   })

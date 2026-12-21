@@ -17,7 +17,8 @@ Reading tip: this file reads fine as it is. For a formatted view, press the
 - On the right, the site itself, live.
 - At the bottom, the terminal, where the site was started.
 
-The first start takes a few minutes. When the food magazine appears on the
+The first start takes a few minutes. In GitHub Codespaces, GitHub first shows
+a warning page about a development port in its place: choose Continue. When the food magazine appears on the
 right, you are ready. A green "Try this demo" card sits in its corner with
 the same steps as below.
 
