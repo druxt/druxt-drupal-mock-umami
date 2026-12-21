@@ -9,7 +9,7 @@
 
 [![CI](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml/badge.svg?branch=0.x)](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml)
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/druxt/druxt-drupal-mock-umami?quickstart=1)
+[![Open in GitHub Codespaces](https://img.shields.io/badge/Open_in_GitHub_Codespaces-24292f?logo=github&logoColor=white)](https://codespaces.new/druxt/druxt-drupal-mock-umami?quickstart=1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A [Druxt](https://druxtjs.org) site with Drupal's Umami demo content and no Drupal site, in the look of the [Umami demo](https://umami.demo.druxtjs.org). The backend is the Umami preset of [decoupled-drupal-mock](https://github.com/Decipher/decoupled-drupal-mock): Drupal 11's JSON:API, Decoupled Router and menu responses, recorded from a real install and served by the mock.
