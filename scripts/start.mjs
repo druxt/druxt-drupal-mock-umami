@@ -175,14 +175,35 @@ export const ready = async ({ url = `${MOCK}/jsonapi`, attempts = 120, wait = 50
 }
 
 /**
+ * Whether the demo is already running, which is when its mock answers. A
+ * codespace runs `npm run dev` each time the reader reconnects, while the demo
+ * started the last time may still be running.
+ *
+ * @param {object} [options] - Where to ask.
+ * @param {string} [options.url] - The mock's address.
+ * @returns {Promise<boolean>} True when the mock answers.
+ */
+export const running = ({ url } = {}) =>
+  ready({ url, attempts: 1, wait: 0 }).then(
+    () => true,
+    () => false
+  )
+
+/**
  * Starts the mock, then Nuxt, with the loading page in front where it can be.
  *
  * @param {string[]} argv - Nuxt's arguments.
  * @param {object} [parts] - The pieces it works with, which a test replaces.
  */
 export const main = async (argv, parts = {}) => {
-  const use = { hold, spare, run, ready, together, command, ...parts }
+  const use = { running, log: console.log, hold, spare, run, ready, together, command, ...parts }
   const asked = plan(argv)
+  // Starting a second demo would fail on the mock's port, with advice about
+  // naming another port that does not apply, while the first one still serves.
+  if (asked.front && (await use.running())) {
+    use.log(`The demo is already running: open http://${asked.host}:${asked.port}/`)
+    return
+  }
   // The site's port opens before the mock's, so a preview that shows the first
   // port to open shows the loading page, not the mock's "not found".
   // Nuxt listens behind the page, on the next port that is free. When the
