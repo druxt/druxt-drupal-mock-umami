@@ -153,7 +153,7 @@ jobs:
 
       - name: Lint shell
         if: ${{ !cancelled() }}
-        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/*
+        run: shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh
 
       - name: Lint YAML
         if: ${{ !cancelled() }}
@@ -211,3 +211,19 @@ jobs:
 
       - name: Build the site against the mock
         run: npm run build
+
+  # The codespace a reader opens from the README's badge: build it as
+  # Codespaces does, start the site in it, and wait for the recipe page. GitHub
+  # only, since GitLab's runners have no Docker to build it with.
+  devcontainer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build the devcontainer, start the site and check the recipe page
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          runCmd: bash .devcontainer/smoke.sh

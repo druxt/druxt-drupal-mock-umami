@@ -191,7 +191,7 @@ lint:shell:
   interruptible: true
   before_script: []
   script:
-    - shellcheck -S warning .gitlab/scripts/*.sh .githooks/*
+    - shellcheck -S warning .gitlab/scripts/*.sh .githooks/* .devcontainer/*.sh
 
 # yamllint covers this file and the GitHub workflow; actionlint covers the
 # workflow too, which nothing on the GitHub side lints before a push.
