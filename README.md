@@ -9,6 +9,7 @@
 
 [![CI](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml/badge.svg?branch=0.x)](https://github.com/druxt/druxt-drupal-mock-umami/actions/workflows/ci.yml)
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/druxt/druxt-drupal-mock-umami?quickstart=1)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A [Druxt](https://druxtjs.org) site with Drupal's Umami demo content and no Drupal site, in the look of the [Umami demo](https://umami.demo.druxtjs.org). The backend is the Umami preset of [decoupled-drupal-mock](https://github.com/Decipher/decoupled-drupal-mock): Drupal 11's JSON:API, Decoupled Router and menu responses, recorded from a real install and served by the mock.
@@ -18,6 +19,10 @@ A [Druxt](https://druxtjs.org) site with Drupal's Umami demo content and no Drup
 ## Try it in StackBlitz
 
 [Open it in StackBlitz](https://stackblitz.com/github/druxt/druxt-drupal-mock-umami?file=DEMO.md). The first start takes a couple of minutes: StackBlitz installs the packages, starts the mock and builds the site in your browser. It opens on [DEMO.md](DEMO.md), a short guide with five things to try, and the site shows the same steps on a "Try this demo" card in its corner.
+
+## Try it in GitHub Codespaces
+
+[Open it in GitHub Codespaces](https://codespaces.new/druxt/druxt-drupal-mock-umami?quickstart=1) for the same demo in VS Code in your browser, with a full terminal. The codespace sets everything up and opens DEMO.md beside the running site. It runs on your own GitHub account's monthly Codespaces allowance: an hour on the default machine uses 2 of the 120 core-hours the free plan includes. Following the link again reopens the same codespace.
 
 ## Run it locally
 

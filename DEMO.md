@@ -1,8 +1,9 @@
 # Welcome to the Druxt demo
 
-This is a whole website, running in your browser. Nothing is installed on
-your computer, and nothing you change here is saved anywhere else. Break it
-as much as you like: reload the page to start again.
+This is a whole website, and you are looking at it in your browser. You
+install nothing on your computer, and your changes stay inside this demo.
+Break it as much as you like. To start again, reload the page in StackBlitz,
+or run `git checkout .` in the terminal in GitHub Codespaces.
 
 The site is the Umami food magazine, Drupal's own demo. Druxt draws every
 page from what Drupal sends, using Vue components you can edit.
@@ -16,7 +17,7 @@ Reading tip: this file reads fine as it is. For a formatted view, press the
 - On the right, the site itself, live.
 - At the bottom, the terminal, where the site was started.
 
-The first start takes a minute or two. When the food magazine appears on the
+The first start takes a few minutes. When the food magazine appears on the
 right, you are ready. A green "Try this demo" card sits in its corner with
 the same steps as below.
 
