@@ -53,6 +53,10 @@ const layouts = (container) => {
   return templateVars
 }
 
+/** The wrapper modules the module has added, without its other templates. */
+const wrappers = (container) =>
+  container.templates.filter(({ fileName }) => fileName.startsWith('druxt-theme-umami/'))
+
 /** The theme's directory as a file in another directory imports it. */
 const themeFrom = (directory) => relative(directory, theme).split(sep).join('/')
 
@@ -69,7 +73,32 @@ test('adds the look, and has its own files built with the site', () => {
   const container = install()
   expect(container.modules).toEqual(['druxt-ui-mami'])
   expect(container.options.build.transpile).toEqual(['druxt-theme-umami', theme])
-  expect(container.options.plugins).toEqual([join(theme, 'plugins/i18n.js')])
+  expect(container.options.plugins).toEqual([
+    join(theme, 'plugins/i18n.js'),
+    join(theme, 'plugins/lang-switch.client.js'),
+  ])
+})
+
+describe('language switch', () => {
+  const scrollTemplate = (container) =>
+    container.templates.find(({ fileName }) => fileName === 'router.scrollBehavior.js')
+
+  test("keeps the scroll position on a language switch, in place of Nuxt's own scrolling", () => {
+    const template = scrollTemplate(install())
+    expect(template.src).toBe(join(theme, 'templates/router.scrollBehavior.js'))
+    expect(template.options.switchModule).toBe(join(theme, 'utils/switch.mjs').split(sep).join('/'))
+  })
+
+  test('leaves the scrolling to a site that has its own', () => {
+    mkdirSync(join(site, 'app'), { recursive: true })
+    writeFileSync(join(site, 'app', 'router.scrollBehavior.js'), '')
+    expect(scrollTemplate(install())).toBeUndefined()
+  })
+
+  test('leaves the scrolling to a site that configures its own', () => {
+    const scrollBehavior = () => ({ x: 0, y: 0 })
+    expect(scrollTemplate(install({ router: { scrollBehavior } }))).toBeUndefined()
+  })
 })
 
 describe('components', () => {
@@ -81,12 +110,16 @@ describe('components', () => {
   })
 
   test("registers its own below the site's, so a site file of the same name wins", () => {
-    const dirs = [{ path: join(site, 'components'), level: 0 }]
+    const blocks = '/site/node_modules/druxt-blocks/dist/components'
+    const dirs = [{ path: join(site, 'components'), level: 0 }, { path: blocks }]
     install().fire('components:dirs', dirs)
     expect(dirs).toEqual([
       { path: join(site, 'components'), level: 0 },
+      // Druxt's own blocks go last, below the theme's replacement for one.
+      { path: blocks, level: 3 },
       { path: join(theme, 'components/druxt'), prefix: 'Druxt', level: 1 },
       { path: join(theme, 'components/app'), prefix: 'App', pathPrefix: false, level: 1 },
+      { path: join(theme, 'overrides'), level: 2 },
     ])
   })
 })
@@ -101,7 +134,7 @@ describe('wrappers', () => {
       { pascalName: 'AppMobileDrawer', filePath: join(theme, 'components/app/MobileDrawer.vue') },
     ])
     expect(
-      container.templates.map(({ src, fileName, options: { name } }) => [src, fileName, name])
+      wrappers(container).map(({ src, fileName, options: { name } }) => [src, fileName, name])
     ).toEqual([
       [
         join(theme, 'templates/wrapper.js'),
@@ -114,8 +147,10 @@ describe('wrappers', () => {
         'AppMobileDrawer',
       ],
     ])
-    expect(container.templates[0].options.source()).toBe(
-      `${themeFrom(join(site, '.nuxt', 'druxt-theme-umami'))}/components/druxt/entity/node/recipe/Full.vue`
+    expect(wrappers(container)[0].options.source()).toBe(
+      `${themeFrom(
+        join(site, '.nuxt', 'druxt-theme-umami')
+      )}/components/druxt/entity/node/recipe/Full.vue`
     )
   })
 
@@ -130,11 +165,11 @@ describe('wrappers', () => {
       { pascalName: 'DruxtMenuMain', filePath: join(theme, 'components/druxt/menu/Main.vue') },
     ])
     // One module for each name, however often the components are read.
-    expect(container.templates.map(({ options: { name } }) => name)).toEqual([
+    expect(wrappers(container).map(({ options: { name } }) => name)).toEqual([
       'DruxtEntityNodeRecipeFull',
       'DruxtMenuMain',
     ])
-    expect(container.templates[0].options.source()).toBe(
+    expect(wrappers(container)[0].options.source()).toBe(
       '../../components/druxt/entity/node/recipe/Full.vue'
     )
   })

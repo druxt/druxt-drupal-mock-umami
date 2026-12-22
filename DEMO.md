@@ -24,20 +24,21 @@ the same steps as below.
 
 ## Five things to try
 
-Each step names a file. Click it in the file list on the left to open it.
-Save with Ctrl+S, or Cmd+S on a Mac. The site on the right follows.
+Each step names a file. Click it in the file list on the left to open it,
+or press "Open in the editor" on the card. Save with Ctrl+S, or Cmd+S on a
+Mac. The site on the right follows.
+
+A change is shown as a diff: the line to take out starts with -, and the
+line to put in starts with +. Type the line without its sign.
 
 ### 1. Change every card at once
 
 Open: theme-umami/components/druxt/entity/Teaser.vue
 
-Near the top, find this line:
+Near the top, swap this line:
 
-    :title="entity.attributes.title"
-
-Change it to:
-
-    :title="'Fresh: ' + entity.attributes.title"
+    - :title="entity.attributes.title"
+    + :title="'Fresh: ' + entity.attributes.title"
 
 Save. Every card on the front page now starts with "Fresh:". One component
 draws them all, and the page did not reload.
@@ -48,9 +49,9 @@ In the site on the right, click any recipe.
 
 Open: components/druxt/entity/node/recipe/Full.vue
 
-Find this line and delete it:
+Delete this line:
 
-    <UmamiStatGrid :stats="stats" />
+    - <UmamiStatGrid :stats="stats" />
 
 Save. The cooking times are gone from every recipe. Undo to bring them back.
 
@@ -74,10 +75,10 @@ and Druxt cannot tell the difference.
 
 Open: nuxt.config.js
 
-The "proxy" section near the end sends the site's Drupal requests to the
-mock, with lines such as this one:
+The "druxt" section points Druxt at the mock with this line, and Druxt sends
+each language's requests there through the site's own address:
 
-    '/en/jsonapi': backend
+    baseUrl: backend
 
 To see one of those answers, replace everything after the site's address
 with:
@@ -104,13 +105,10 @@ made the same way.
 
 The green card is "demo mode". To hide it for now, press Hide on the card.
 
-To turn it off, open nuxt.config.js and change
+To turn it off, open nuxt.config.js and change this line:
 
-    demo: true,
-
-to
-
-    demo: false,
+    - demo: true,
+    + demo: false,
 
 To remove it for good, delete that line, remove '~/demo/module' from the
 modules line above it, and delete the demo folder.

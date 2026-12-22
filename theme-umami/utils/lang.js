@@ -1,8 +1,8 @@
-/** The languages this site serves, as Drupal prefixes them. */
-export const LANGCODES = ['en', 'es']
+import { browserFlags, defaultFlags } from './flag.mjs'
+import { LANGCODES, langcodeOf } from './langcode.mjs'
+import { languageSwitch } from './switch.mjs'
 
-/** The language a path is in, from its prefix; English when there is none. */
-export const langcodeOf = (path) => (String(path || '').match(/^\/(en|es)(\/|$)/) || [])[1] || 'en'
+export { LANGCODES, langcodeOf, languageSwitch }
 
 /** The same path in another language: the prefix swapped or added. */
 export const localize = (path, langcode) => {
@@ -60,10 +60,17 @@ export async function translatedPaths({ $druxt, $route, $store }) {
  * the right links. Set `fetchKey` on the component, so hydration finds them.
  */
 export const langSwitchMixin = {
-  data: () => ({ langPaths: {} }),
+  // The flags begin as each language's home country, on the server and in
+  // the browser alike, and turn to the visitor's once mounted.
+  data: () => ({ langPaths: {}, flags: defaultFlags(LANGCODES) }),
 
   async fetch() {
     this.langPaths = await translatedPaths(this)
+  },
+
+  mounted() {
+    this.flags = browserFlags(LANGCODES, window)
+    languageSwitch.offer(this.paths)
   },
 
   computed: {
@@ -74,14 +81,24 @@ export const langSwitchMixin = {
       return LANGCODES.map((code) => ({
         active: code === this.current,
         code,
+        flag: this.flags[code],
         to: this.path(code),
       }))
+    },
+
+    /** Each language's version of the page, by language. */
+    paths() {
+      return Object.fromEntries(LANGCODES.map((code) => [code, this.path(code)]))
     },
   },
 
   watch: {
     '$route.path'() {
       this.$fetch()
+    },
+
+    paths(paths) {
+      languageSwitch.offer(paths)
     },
   },
 

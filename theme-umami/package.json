@@ -9,6 +9,7 @@
     "components",
     "layouts",
     "locales",
+    "overrides",
     "plugins",
     "templates",
     "utils",
@@ -22,11 +23,11 @@
     "theme"
   ],
   "dependencies": {
-    "druxt-ui-mami": "file:../vendor/druxt-ui-mami-0.1.0-62331ca.tgz",
+    "druxt-ui-mami": "file:../vendor/druxt-ui-mami-0.1.0-b6c382f.tgz",
     "vue-i18n": "8.28.2"
   },
   "peerDependencies": {
-    "druxt-site": "^0.15.0",
+    "druxt-site": "^0.15.0 || ^0.16.0-0",
     "nuxt": "^2.15.0"
   }
 }

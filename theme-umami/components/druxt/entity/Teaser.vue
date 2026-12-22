@@ -2,8 +2,9 @@
   A teaser: one card in a list, such as the recipes on the front page.
 
   TRY IT
-  Change the :title line below to
-      :title="'Fresh: ' + entity.attributes.title"
+  Swap the :title line below, the - line for the + line:
+    - :title="entity.attributes.title"
+    + :title="'Fresh: ' + entity.attributes.title"
   and save. Every card on the front page changes, with no reload.
 
   `entity` is the content as Drupal's JSON:API sends it, so

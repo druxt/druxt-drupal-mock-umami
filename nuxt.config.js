@@ -42,12 +42,10 @@ export default {
     // The blocks and regions DruxtSite renders are the Umami theme's.
     site: { theme: 'umami' },
   },
+  // Druxt proxies JSON:API and the Decoupled Router under each language's
+  // prefix, which it reads from Drupal at build. Drupal's files are the site's
+  // own to proxy.
   proxy: {
-    '/en/jsonapi': backend,
-    '/es/jsonapi': backend,
-    '/router': backend,
-    '/en/router': backend,
-    '/es/router': backend,
     '/sites/default/files': backend,
   },
 }
