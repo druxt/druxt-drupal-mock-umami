@@ -30,7 +30,7 @@
     "axios": "0.35.0",
     "decoupled-drupal-mock": "1.0.0-alpha.5",
     "decoupled-drupal-mock-umami": "1.0.0-alpha.5",
-    "druxt-site": "0.16.0-dev.20261219011943",
+    "druxt-site": "0.16.0",
     "druxt-theme-umami": "0.1.0",
     "nuxt": "2.18.1",
     "webpack": "4.47.0"
