@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { hold, spare } from './loading.mjs'
+import { address, hold, spare } from './loading.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // The mock's preset, and the recorded answers served over it. The stock
@@ -213,7 +213,7 @@ export const main = async (argv, parts = {}) => {
   const asked = plan(argv)
   // Starting a second demo would fail on the mock's port, with advice about
   // naming another port that does not apply, while the first one still serves.
-  const site = `http://${asked.host}:${asked.port}/`
+  const site = address(asked)
   if (asked.front && (await use.running({ site }))) {
     use.log(`The demo is already running: open ${site}`)
     return
@@ -253,7 +253,11 @@ export const main = async (argv, parts = {}) => {
       NODE_OPTIONS: [process.env.NODE_OPTIONS, '--openssl-legacy-provider']
         .filter(Boolean)
         .join(' '),
-      ...(process.versions.webcontainer ? { CI: 'true' } : {}),
+      // Colour is for Nuxt's badge, which scripts/badge.js shows there.
+      ...(process.versions.webcontainer ? { CI: 'true', FORCE_COLOR: '1' } : {}),
+      // For the badge: Nuxt's own port is behind the page. With no page it is
+      // empty, so one set in the shell is not taken for this demo's.
+      DEMO_URL: front ? address(asked) : '',
     })
   )
   front?.watch()

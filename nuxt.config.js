@@ -26,7 +26,7 @@ export default {
   // components, the layouts and the words. A component in this site's own
   // components/ replaces the theme's of the same name, as
   // components/druxt/entity/node/recipe/Full.vue does.
-  modules: ['druxt-site', 'druxt-theme-umami', '~/demo/module'],
+  modules: ['druxt-site', 'druxt-theme-umami', '~/demo/module', '~/scripts/badge'],
   // Demo mode: the "Try this demo" card in the corner of the site, with things
   // to change. Set it to false for the site alone. DEMO.md has the same steps.
   demo: true,

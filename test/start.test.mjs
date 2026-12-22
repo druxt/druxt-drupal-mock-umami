@@ -481,10 +481,13 @@ describe('main', () => {
     ],
     env: undefined,
   }
-  const nuxt = (args) => ({
+  const nuxt = (args, url) => ({
     program: 'nuxt',
     args,
-    env: { NODE_OPTIONS: expect.stringMatching(/(^| )--openssl-legacy-provider$/) },
+    env: {
+      NODE_OPTIONS: expect.stringMatching(/(^| )--openssl-legacy-provider$/),
+      DEMO_URL: url ?? '',
+    },
   })
 
   test('holds the port, starts the mock, waits for it, then starts Nuxt behind the page', async () => {
@@ -497,7 +500,7 @@ describe('main', () => {
       ['add', mock],
       ['ready'],
       ['say', 'Starting Nuxt...'],
-      ['add', nuxt(['dev', '--port', '3001', '--hostname', '127.0.0.1'])],
+      ['add', nuxt(['dev', '--port', '3001', '--hostname', '127.0.0.1'], 'http://localhost:3000/')],
       ['watch'],
     ])
   })
@@ -511,7 +514,7 @@ describe('main', () => {
     ])
     expect(use.calls).toContainEqual([
       'add',
-      nuxt(['dev', '--port', '4003', '--hostname', '127.0.0.1']),
+      nuxt(['dev', '--port', '4003', '--hostname', '127.0.0.1'], 'http://localhost:4000/'),
     ])
   })
 
@@ -548,6 +551,12 @@ describe('main', () => {
       ['running', { site: 'http://localhost:3000/' }],
       ['log', 'The demo is already running: open http://localhost:3000/'],
     ])
+  })
+
+  test('finds a demo already running on an IPv6 host', async () => {
+    const use = parts({ already: true })
+    await main(['dev', '-H', '::1'], use)
+    expect(use.calls[0]).toEqual(['running', { site: 'http://[::1]:3000/' }])
   })
 
   test('has no loading page for a build', async () => {

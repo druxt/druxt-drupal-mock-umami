@@ -1,7 +1,7 @@
 import { createServer, request } from 'node:http'
 import { connect } from 'node:net'
 
-import { hold, image, spare, worthShowing } from '../scripts/loading.mjs'
+import { address, hold, image, spare, worthShowing } from '../scripts/loading.mjs'
 
 /** Nuxt's loading screen as it is before the build has anything to report. */
 const EMPTY =
@@ -243,6 +243,11 @@ describe('hold', () => {
     held.watch()
     await until(() => lines.length > 0)
     expect(lines).toEqual([`The demo is at http://localhost:${port}/`])
+  })
+
+  test('puts an IPv6 host in brackets, so its address opens', () => {
+    expect(address({ host: '::1', port: 3000 })).toBe('http://[::1]:3000/')
+    expect(address({ host: '::', port: 3000 })).toBe('http://localhost:3000/')
   })
 
   test('answers 502 when Nuxt has gone', async () => {
