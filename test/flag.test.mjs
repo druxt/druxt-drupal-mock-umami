@@ -24,6 +24,35 @@ test('a script subtag before the region is skipped', () => {
   assert.equal(region('es', ['es-419']), 'ES')
 })
 
+test('an extension is not read as a region', () => {
+  assert.equal(region('en', ['en-u-ca-gregory']), 'GB')
+  assert.equal(region('en', ['en-Latn-u-ca-gregory']), 'GB')
+  assert.equal(region('en', ['en-AU-u-ca-gregory']), 'AU')
+})
+
+test('every country with Spanish as its language has its time zones', () => {
+  const zones = {
+    'America/Guatemala': 'GT',
+    'America/El_Salvador': 'SV',
+    'America/Tegucigalpa': 'HN',
+    'America/Managua': 'NI',
+    'America/Costa_Rica': 'CR',
+    'America/Panama': 'PA',
+    'America/Havana': 'CU',
+    'America/Santo_Domingo': 'DO',
+    'America/Puerto_Rico': 'PR',
+    'America/Caracas': 'VE',
+    'America/Guayaquil': 'EC',
+    'America/La_Paz': 'BO',
+    'America/Asuncion': 'PY',
+    'America/Montevideo': 'UY',
+    'Africa/Malabo': 'GQ',
+  }
+  for (const [timeZone, code] of Object.entries(zones)) {
+    assert.equal(region('es', ['es-MX'], { timeZone }), code)
+  }
+})
+
 test('the first regional tag for the language wins', () => {
   assert.equal(region('en', ['es-MX', 'en-AU']), 'AU')
   assert.equal(region('es', ['es-MX', 'en-AU']), 'MX')

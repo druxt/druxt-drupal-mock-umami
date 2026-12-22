@@ -90,6 +90,25 @@ const ZONES = {
     ['America/Punta_Arenas', 'CL'],
     ['Pacific/Easter', 'CL'],
     ['America/Lima', 'PE'],
+    ['America/Ciudad_Juarez', 'MX'],
+    ['America/Ojinaga', 'MX'],
+    ['America/Coyhaique', 'CL'],
+    ['America/Guatemala', 'GT'],
+    ['America/El_Salvador', 'SV'],
+    ['America/Tegucigalpa', 'HN'],
+    ['America/Managua', 'NI'],
+    ['America/Costa_Rica', 'CR'],
+    ['America/Panama', 'PA'],
+    ['America/Havana', 'CU'],
+    ['America/Santo_Domingo', 'DO'],
+    ['America/Puerto_Rico', 'PR'],
+    ['America/Caracas', 'VE'],
+    ['America/Guayaquil', 'EC'],
+    ['Pacific/Galapagos', 'EC'],
+    ['America/La_Paz', 'BO'],
+    ['America/Asuncion', 'PY'],
+    ['America/Montevideo', 'UY'],
+    ['Africa/Malabo', 'GQ'],
   ],
 }
 
@@ -117,10 +136,12 @@ const zoneRegion = (langcode, timeZone) => {
 export function flagFor(langcode, languages, { windows = false, timeZone } = {}) {
   let region = zoneRegion(langcode, timeZone)
   for (const tag of region ? [] : languages || []) {
-    // A tag can name a script before its region, as en-Latn-US does.
+    // The region follows the language, or the script where the tag names one,
+    // as en-Latn-US does. Anything later is an extension, as in en-u-ca-gregory.
     const [lang, ...subtags] = String(tag).split('-')
     if (lang.toLowerCase() !== langcode) continue
-    const code = String(subtags.find((subtag) => subtag.length === 2) || '').toUpperCase()
+    if (/^[a-z]{4}$/i.test(subtags[0])) subtags.shift()
+    const code = String(subtags[0] || '').toUpperCase()
     if (COUNTRIES.has(code)) {
       region = code
       break

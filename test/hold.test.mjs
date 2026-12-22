@@ -144,6 +144,17 @@ describe('the hold', () => {
     expect(body.style.minHeight).toBe('')
   })
 
+  test('covers the wait for the store, and the page then fetches its own content', async () => {
+    const { router, body } = setup({
+      dispatch: () => new Promise(() => {}),
+      app: { offsetHeight: 100 },
+      max: 20,
+    })
+    expect(await router.guard(ES, EN)).toBeUndefined()
+    await router.after(ES)
+    expect(body.style).toEqual({ minHeight: '', overflowAnchor: '' })
+  })
+
   test('is not touched when another page finishes loading', async () => {
     const { router, body } = setup({ dispatch: () => new Promise(() => {}) })
     router.guard(ES, EN)

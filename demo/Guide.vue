@@ -45,7 +45,7 @@
               <div class="demo-guide__snippet">
                 <code>{{ step.file }}</code>
                 <button class="demo-guide__copy" type="button" :aria-label="`Copy ${step.file}`" @click="copy(step.file)">
-                  {{ copied === step.file ? 'Copied' : 'Copy' }}
+                  {{ copyLabel(step.file) }}
                 </button>
               </div>
               <p v-if="canOpen && opening !== 'failed'">
@@ -77,7 +77,7 @@
                   :aria-label="`Copy the line to ${line.sign === '+' ? 'put in' : 'take out'}`"
                   @click="copy(line.text)"
                 >
-                  {{ copied === line.text ? 'Copied' : 'Copy' }}
+                  {{ copyLabel(line.text) }}
                 </button>
               </div>
             </div>
@@ -86,7 +86,7 @@
               <div class="demo-guide__snippet">
                 <code>{{ step.find }}</code>
                 <button class="demo-guide__copy" type="button" aria-label="Copy the line to find" @click="copy(step.find)">
-                  {{ copied === step.find ? 'Copied' : 'Copy' }}
+                  {{ copyLabel(step.find) }}
                 </button>
               </div>
             </template>
@@ -95,11 +95,11 @@
               <div class="demo-guide__snippet">
                 <code>{{ step.copy }}</code>
                 <button class="demo-guide__copy" type="button" :aria-label="`Copy ${step.copy}`" @click="copy(step.copy)">
-                  {{ copied === step.copy ? 'Copied' : 'Copy' }}
+                  {{ copyLabel(step.copy) }}
                 </button>
               </div>
             </template>
-            <p class="demo-guide__hidden" role="status">{{ copied ? 'Copied' : '' }}</p>
+            <p class="demo-guide__hidden" role="status">{{ copyStatus }}</p>
           </div>
         </li>
       </ol>
@@ -113,6 +113,7 @@
 </template>
 
 <script>
+import { copyText } from './copy.mjs'
 import steps from './steps.json'
 
 // The Druxt mark, as druxtjs.org draws it: three paths, each in its colour,
@@ -161,7 +162,14 @@ export default {
     canOpen: { type: Boolean, default: false },
   },
 
-  data: () => ({ steps, open: false, current: 0, opening: null, copied: null }),
+  data: () => ({ steps, open: false, current: 0, opening: null, copied: null, copyWorked: true }),
+
+  computed: {
+    copyStatus() {
+      if (this.copied === null) return ''
+      return this.copyWorked ? 'Copied' : 'Not copied. Select the text and copy it.'
+    },
+  },
 
   // The card starts open where there is room for it beside the page, and as a
   // button where there is not, as in a narrow preview. A reader who hid or
@@ -202,23 +210,14 @@ export default {
         ...(step.change ? [{ sign: '+', label: 'Put in', text: step.change }] : []),
       ]
     },
-    // Copy a file name or a line, without a diff's sign, and say so for a
-    // moment. A browser that will not let the page write to the clipboard
-    // gets the older way of copying a selection.
+    copyLabel(text) {
+      if (this.copied !== text) return 'Copy'
+      return this.copyWorked ? 'Copied' : 'Not copied'
+    },
+    // Copy a file name or a line, without a diff's sign, and say for a moment
+    // whether it worked.
     async copy(text) {
-      try {
-        await navigator.clipboard.writeText(text)
-      } catch {
-        const area = document.createElement('textarea')
-        area.value = text
-        area.setAttribute('readonly', '')
-        area.style.position = 'fixed'
-        area.style.opacity = '0'
-        document.body.appendChild(area)
-        area.select()
-        document.execCommand('copy')
-        area.remove()
-      }
+      this.copyWorked = await copyText(text)
       this.copied = text
       clearTimeout(this.copiedTimer)
       this.copiedTimer = setTimeout(() => (this.copied = null), 1500)

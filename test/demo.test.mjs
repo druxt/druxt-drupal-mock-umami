@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { copyText } from '../demo/copy.mjs'
 
 const require = createRequire(import.meta.url)
 const demoModule = require('../demo/module.js')
@@ -91,7 +92,7 @@ describe("opening a step's file", () => {
   const { EventEmitter } = require('node:events')
 
   /** Calls the handler and resolves with the reply's status and what was run. */
-  const call = ({ method = 'POST', file, fails } = {}) =>
+  const call = ({ method = 'POST', file, fails, editor = 'code' } = {}) =>
     new Promise((resolve) => {
       const ran = []
       const run = (command, args, options) => {
@@ -109,7 +110,7 @@ describe("opening a step's file", () => {
         },
       }
       const url = file === undefined ? '/' : `/?file=${encodeURIComponent(file)}`
-      opener({ cwd: '/site', run, editor: 'code' })({ method, url }, res)
+      opener({ cwd: '/site', run, editor })({ method, url }, res)
     })
 
   test("opens every file a step names, from the site's directory", async () => {
@@ -120,6 +121,20 @@ describe("opening a step's file", () => {
         { command: 'code', args: [file], options: expect.objectContaining({ cwd: '/site' }) },
       ])
     }
+  })
+
+  test("passes on the editor's own arguments", async () => {
+    const [file] = FILES
+    const command = async (editor) => {
+      const { ran } = await call({ file, editor })
+      return [ran[0].command, ...ran[0].args]
+    }
+    expect(await command('code --wait')).toEqual(['code', '--wait', file])
+    expect(await command('"/opt/My Editor/bin/edit" -n')).toEqual([
+      '/opt/My Editor/bin/edit',
+      '-n',
+      file,
+    ])
   })
 
   test('refuses a file no step names, and starts nothing', async () => {
@@ -151,5 +166,50 @@ describe("opening a step's file", () => {
     }
     expect(middleware(true)).toMatchObject({ added: [{ path: '/_demo/open' }], canOpen: true })
     expect(middleware(false)).toEqual({ added: [], canOpen: false })
+  })
+})
+
+describe('copying a line', () => {
+  /** A document whose older copy command answers `result`, or throws it. */
+  const fakeDocument = (result) => {
+    const area = { style: {}, setAttribute: () => {}, select: () => {}, removed: false }
+    area.remove = () => (area.removed = true)
+    const doc = {
+      area,
+      createElement: () => area,
+      body: { appendChild: () => {} },
+      execCommand: () => {
+        if (result instanceof Error) throw result
+        return result
+      },
+    }
+    return doc
+  }
+  const denied = {
+    clipboard: {
+      writeText: async () => {
+        throw new Error('denied')
+      },
+    },
+  }
+
+  test('uses the clipboard where the browser allows it', async () => {
+    const written = []
+    const nav = { clipboard: { writeText: async (text) => written.push(text) } }
+    expect(await copyText('a line', nav, fakeDocument(false))).toBe(true)
+    expect(written).toEqual(['a line'])
+  })
+
+  test('says whether the older way worked, and tidies up after it', async () => {
+    for (const [result, copied] of [
+      [true, true],
+      [false, false],
+      [new Error('blocked'), false],
+    ]) {
+      const doc = fakeDocument(result)
+      expect(await copyText('a line', denied, doc)).toBe(copied)
+      expect(doc.area.value).toBe('a line')
+      expect(doc.area.removed).toBe(true)
+    }
   })
 })

@@ -3,13 +3,16 @@ Archivo
 Banderas
 catalana
 Ceuta
+Ciudad
 commitlint
+Coyhaique
 druxt
 druxtjs
 enolock
 gpgsign
 Hermosillo
 información
+Juarez
 knip
 koalaman
 ksection
@@ -21,6 +24,7 @@ Mazatlan
 Merida
 nuxt
 nuxtjs
+Ojinaga
 opencode
 pipx
 Receta
