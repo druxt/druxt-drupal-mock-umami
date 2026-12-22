@@ -9,6 +9,7 @@
     "components",
     "layouts",
     "locales",
+    "overrides",
     "plugins",
     "templates",
     "utils",

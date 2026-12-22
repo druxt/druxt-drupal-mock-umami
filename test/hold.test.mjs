@@ -77,7 +77,7 @@ describe('a language switch', () => {
     await router.guard(ES, EN)
     expect(calls).toEqual([
       ['druxtRouter/getRoute', ES],
-      ['druxt/getResource', { type: 'node--recipe', id: 'u1', prefix: '/es' }],
+      ['druxt/getResource', { type: 'node--recipe', id: 'u1', prefix: 'es' }],
     ])
   })
 

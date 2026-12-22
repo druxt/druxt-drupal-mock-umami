@@ -40,6 +40,19 @@ describe('a language switch', () => {
   })
 })
 
+describe('the language links', () => {
+  afterEach(() => {
+    languageSwitch.onOffer = null
+  })
+
+  test('are told to whoever listens for them', () => {
+    const heard = []
+    languageSwitch.onOffer = (paths) => heard.push(paths)
+    languageSwitch.offer({ en: '/en', es: '/es' })
+    expect(heard).toEqual([{ en: '/en', es: '/es' }])
+  })
+})
+
 describe('the scroll position', () => {
   test('stays where it is for a language switch', () => {
     languageSwitch.claim('/es/recetas/crema-catalana', '/en/recipes/crema-catalana')

@@ -116,6 +116,7 @@ describe('components', () => {
       { path: join(site, 'components'), level: 0 },
       { path: join(theme, 'components/druxt'), prefix: 'Druxt', level: 1 },
       { path: join(theme, 'components/app'), prefix: 'App', pathPrefix: false, level: 1 },
+      { path: join(theme, 'overrides'), level: -1 },
     ])
   })
 })

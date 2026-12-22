@@ -23,6 +23,7 @@ nuxt
 nuxtjs
 opencode
 pipx
+Receta
 recetas
 reflows
 subtag

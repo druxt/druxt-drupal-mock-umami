@@ -1,3 +1,4 @@
+import { langcodeOf } from './langcode.mjs'
 import { languageSwitch } from './switch.mjs'
 
 /**
@@ -77,7 +78,8 @@ export function holdOnSwitch({ router, store, nextTick, doc, win, quiet = 250, m
       const route = await store.dispatch('druxtRouter/getRoute', to.path)
       const { type, uuid } = (route || {}).props || {}
       if ((route || {}).entity && type && uuid) {
-        const prefix = `/${to.path.split('/')[1]}`
+        // Druxt keeps each language's copy under its langcode.
+        const prefix = langcodeOf(to.path)
         await store.dispatch('druxt/getResource', { type, id: uuid, prefix })
       }
     } catch (e) {

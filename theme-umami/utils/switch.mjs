@@ -10,10 +10,13 @@ import { langcodeOf } from './langcode.mjs'
 export const languageSwitch = {
   paths: {},
   path: null,
+  /** Told of the links whenever they change. */
+  onOffer: null,
 
   /** The page's language links, from the switch that shows them. */
   offer(paths) {
     this.paths = { ...paths }
+    if (this.onOffer) this.onOffer(this.paths)
   },
 
   /** Whether a navigation is a language switch, which it then is until taken. */

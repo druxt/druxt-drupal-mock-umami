@@ -39,7 +39,9 @@ module.exports = function DruxtThemeUmamiModule() {
   this.nuxt.hook('components:dirs', (dirs) => {
     dirs.push(
       { path: r('components/druxt'), prefix: 'Druxt', level: 1 },
-      { path: r('components/app'), prefix: 'App', pathPrefix: false, level: 1 }
+      { path: r('components/app'), prefix: 'App', pathPrefix: false, level: 1 },
+      // In place of Druxt's own component of the name, which is at level 0.
+      { path: r('overrides'), level: -1 }
     )
   })
 

@@ -15,6 +15,9 @@ Changes to this demo are recorded here. The format is
 - Changing language keeps the reader where they were on the page. The
   recipe or article in the other language is fetched before the page
   changes, and the page holds its height until the new one is in.
+- The page in the other language is fetched once the page showing has
+  settled, so changing language is instant. A generated Nuxt site does this
+  with its payload files, which a site served live does not have.
 - From tablet width the language switch is in the masthead, so changing
   language doesn't need the menu.
 - A guide for a first visit. `DEMO.md` welcomes a reader and gives five things
@@ -56,6 +59,9 @@ Changes to this demo are recorded here. The format is
 
 ### Fixed
 
+- The footer's content blocks stay on screen while the language changes. The
+  theme has its own `DruxtBlockBlockContent` for this, until `druxt-blocks`
+  does the same.
 - Pages with a code sample hydrate in the browser. The sample's `<pre>` in
   druxt-ui-mami held whitespace the server and the browser counted
   differently, so Vue rendered each of those pages again, and logged a
