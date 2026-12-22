@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { hold, spare } from './loading.mjs'
+import { address, hold, spare } from './loading.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // The mock's preset, and the recorded answers served over it. The stock
@@ -253,7 +253,10 @@ export const main = async (argv, parts = {}) => {
       NODE_OPTIONS: [process.env.NODE_OPTIONS, '--openssl-legacy-provider']
         .filter(Boolean)
         .join(' '),
-      ...(process.versions.webcontainer ? { CI: 'true' } : {}),
+      // Colour is for Nuxt's badge, which scripts/badge.js shows there.
+      ...(process.versions.webcontainer ? { CI: 'true', FORCE_COLOR: '1' } : {}),
+      // For the badge: Nuxt's own port is behind the page.
+      ...(front ? { DEMO_URL: address(asked) } : {}),
     })
   )
   front?.watch()

@@ -25,6 +25,10 @@ Changes to this demo are recorded here. The format is
   Demo mode puts the same steps on a "Try this demo" card in the corner of the
   site, and `demo: false` in `nuxt.config.js` turns it off. The two components
   the steps start with say what to try in a comment at the top.
+- Nuxt's own badge in the terminal on StackBlitz, once the site is built, with
+  the Nuxt and Druxt versions. Nuxt leaves it out there. The badge gives the
+  address to open, on a computer too, where it gave the port behind the
+  loading page.
 - An "Open in the editor" button on each step of the demo card that names a
   file. It opens the file in StackBlitz's editor, or in the editor on
   `EDITOR` on a computer, so a reader does not have to find it in the file

@@ -59,6 +59,16 @@ export const worthShowing = (html) =>
       html.includes('"error":{')))
 
 /**
+ * The address to open for a host and a port. One that listens on every
+ * address opens as localhost.
+ *
+ * @param {{ host: string, port: number }} site - Where the site is.
+ * @returns {string} The address.
+ */
+export const address = ({ host, port }) =>
+  `http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`
+
+/**
  * Finds a port on this machine that nothing is listening on.
  *
  * @param {number} from - The first port to try.
@@ -145,10 +155,7 @@ export const hold = ({ port, host, inner }) =>
           if (live || !worthShowing(html)) return
           live = true
           clearInterval(timer)
-          // Nuxt reports its own port, which is not the one to open.
-          console.log(
-            `The demo is at http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`
-          )
+          console.log(`The demo is at ${address({ host, port })}`)
         } catch {}
       }, 250)
     }
