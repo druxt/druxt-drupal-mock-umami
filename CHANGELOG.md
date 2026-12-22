@@ -41,6 +41,12 @@ Changes to this demo are recorded here. The format is
 
 ### Fixed
 
+- Pages with a code sample hydrate in the browser. The sample's `<pre>` in
+  druxt-ui-mami held whitespace the server and the browser counted
+  differently, so Vue rendered each of those pages again, and logged a
+  mismatch in development. druxt-ui-mami is now packed from `b6c382f`, which
+  also sets body text in Archivo and keeps the language links in the
+  masthead at tablet width.
 - Stopping the demo stops the mock and Nuxt. Each was started through `npx`,
   which does not pass a signal on, so the mock kept port 3005 after Nuxt exited
   or after `npm run dev` was sent an interrupt or a terminate signal. Outside
