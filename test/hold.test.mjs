@@ -155,6 +155,15 @@ describe('the hold', () => {
     expect(body.style).toEqual({ minHeight: '', overflowAnchor: '' })
   })
 
+  test('ends by itself when the navigation stops after the wait for the store', async () => {
+    const { router, body } = setup({ max: 20 })
+    // A later guard calls next(false): neither afterEach nor onError runs.
+    expect(await router.guard(ES, EN)).toBeUndefined()
+    expect(body.style.minHeight).toBe('4000px')
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    expect(body.style).toEqual({ minHeight: '', overflowAnchor: '' })
+  })
+
   test('is not touched when another page finishes loading', async () => {
     const { router, body } = setup({ dispatch: () => new Promise(() => {}) })
     router.guard(ES, EN)

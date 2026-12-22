@@ -72,7 +72,8 @@ export const wanted = (page) =>
     .flatMap(([type, held]) => Object.keys(held).map((id) => ({ type, id })))
 
 /**
- * Fetches each page once and adds its data to the store.
+ * Fetches each page once and adds its data to the store. A page that could
+ * not be read is asked for again the next time.
  *
  * @param {object} context
  * @param {object} context.store - The app's Vuex store.
@@ -89,7 +90,7 @@ export const fetchAhead = ({ store, fetch }) => {
           try {
             const response = await fetch(path)
             const page = response.ok && stateOf(await response.text())
-            if (!page) return
+            if (!page) return void asked.delete(path)
             store.replaceState(withPage(store.state, page))
             const prefix = langcodeOf(path)
             await Promise.all(

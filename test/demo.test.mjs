@@ -135,6 +135,46 @@ describe("opening a step's file", () => {
       '-n',
       file,
     ])
+    expect(await command('code --user-data-dir="/tmp/My Profile"')).toEqual([
+      'code',
+      '--user-data-dir=/tmp/My Profile',
+      file,
+    ])
+  })
+
+  describe('on Windows', () => {
+    /** Opens a file, with a stand-in for cmd that ends with `code`, or runs on. */
+    const open = (code) =>
+      new Promise((resolve) => {
+        const child = Object.assign(new EventEmitter(), { unref: () => {} })
+        const ran = []
+        const run = (...args) => {
+          ran.push(args)
+          setImmediate(() => child.emit('spawn'))
+          if (code !== undefined) setImmediate(() => child.emit('exit', code))
+          return child
+        }
+        const res = { end: () => resolve({ status: res.statusCode, ran }) }
+        const [file] = FILES
+        opener({ cwd: '/site', run, editor: 'code', platform: 'win32', wait: 20 })(
+          { method: 'POST', url: `/?file=${encodeURIComponent(file)}` },
+          res
+        )
+      })
+
+    test('runs the editor through cmd, which finds code.cmd', async () => {
+      const [file] = FILES
+      const { status, ran } = await open(0)
+      expect(status).toBe(204)
+      expect(ran).toEqual([
+        [`code "${file}"`, [], expect.objectContaining({ cwd: '/site', shell: true })],
+      ])
+    })
+
+    test('says so when cmd finds no editor, and not while one is running', async () => {
+      expect((await open(1)).status).toBe(501)
+      expect((await open()).status).toBe(204)
+    })
   })
 
   test('refuses a file no step names, and starts nothing', async () => {

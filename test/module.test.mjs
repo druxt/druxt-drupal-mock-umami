@@ -110,13 +110,16 @@ describe('components', () => {
   })
 
   test("registers its own below the site's, so a site file of the same name wins", () => {
-    const dirs = [{ path: join(site, 'components'), level: 0 }]
+    const blocks = '/site/node_modules/druxt-blocks/dist/components'
+    const dirs = [{ path: join(site, 'components'), level: 0 }, { path: blocks }]
     install().fire('components:dirs', dirs)
     expect(dirs).toEqual([
       { path: join(site, 'components'), level: 0 },
+      // Druxt's own blocks go last, below the theme's replacement for one.
+      { path: blocks, level: 3 },
       { path: join(theme, 'components/druxt'), prefix: 'Druxt', level: 1 },
       { path: join(theme, 'components/app'), prefix: 'App', pathPrefix: false, level: 1 },
-      { path: join(theme, 'overrides'), level: -1 },
+      { path: join(theme, 'overrides'), level: 2 },
     ])
   })
 })

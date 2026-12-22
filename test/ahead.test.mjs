@@ -99,10 +99,12 @@ describe('fetching a page ahead', () => {
     expect(store.replaceState).not.toHaveBeenCalled()
   })
 
-  test('asks again after a request that failed', async () => {
-    const fetch = jest.fn(async () => {
-      throw new Error('offline')
-    })
+  test.each([
+    ['failed', () => Promise.reject(new Error('offline'))],
+    ['got an error', async () => ({ ok: false })],
+    ['got a page with no data', async () => ({ ok: true, text: async () => '' })],
+  ])('asks again after a request that %s', async (_, answer) => {
+    const fetch = jest.fn(answer)
     const ahead = fetchAhead({ store: fakeStore(HELD()), fetch })
     await ahead('/es/r')
     await ahead('/es/r')

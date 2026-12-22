@@ -5,10 +5,12 @@ const steps = require('./steps.json')
 // request for anything else is refused.
 const FILES = new Set(steps.map((step) => step.file).filter(Boolean))
 
-// An editor's command and its own arguments, as in `code --wait`. A path with
-// a space in it is in quotes.
+// An editor's command and its own arguments, as in `code --wait`. A part with
+// a space in it is in quotes, as in `--user-data-dir="/tmp/My Profile"`.
 const words = (command) =>
-  (command.match(/"[^"]*"|'[^']*'|\S+/g) || []).map((word) => word.replace(/^(["'])(.*)\1$/, '$2'))
+  (command.match(/(?:"[^"]*"|'[^']*'|\S)+/g) || []).map((word) =>
+    word.replace(/"([^"]*)"|'([^']*)'/g, '$1$2')
+  )
 
 /**
  * Opens a step's file in the editor: the card's "Open in the editor" button.
@@ -22,29 +24,53 @@ const words = (command) =>
  * @param {string} options.cwd - The site's directory, which the files are named from.
  * @param {Function} [options.run] - Starts a command, as child_process.spawn does.
  * @param {string} [options.editor] - The editor's command, with any arguments.
+ * @param {string} [options.platform] - The system the site runs on.
+ * @param {number} [options.wait] - How long, in ms, Windows has to say there is
+ *   no such editor.
  * @returns {Function} The handler, for Nuxt's server middleware.
  */
 const opener =
-  ({ cwd, run = spawn, editor = process.env.EDITOR || 'code' }) =>
+  ({
+    cwd,
+    run = spawn,
+    editor = process.env.EDITOR || 'code',
+    platform = process.platform,
+    wait = 1000,
+  }) =>
   (req, res) => {
     const file = new URL(req.url, 'http://localhost').searchParams.get('file')
+    let replied = false
     const reply = (status) => {
+      if (replied) return
+      replied = true
       res.statusCode = status
       res.end()
     }
     if (req.method !== 'POST') return reply(405)
     if (!FILES.has(file)) return reply(404)
-    const [command, ...args] = words(editor)
+    const windows = platform === 'win32'
+    const options = { cwd, stdio: 'ignore' }
     let child
     try {
-      child = run(command, [...args, file], { cwd, detached: true, stdio: 'ignore' })
+      if (windows) {
+        // VS Code's launcher there is code.cmd, which only cmd can run. The
+        // file is one a step names, so there is nothing in it to escape.
+        child = run(`${editor} "${file}"`, [], { ...options, shell: true, windowsHide: true })
+      } else {
+        const [command, ...args] = words(editor)
+        child = run(command, [...args, file], { ...options, detached: true })
+      }
     } catch {
       return reply(501)
     }
-    child.once('error', () => !res.writableEnded && reply(501))
+    child.once('error', () => reply(501))
+    // cmd itself always starts, and ends at once with an error when there is
+    // no such editor.
+    if (windows) child.once('exit', (code) => reply(code ? 501 : 204))
     child.once('spawn', () => {
       child.unref()
-      reply(204)
+      if (windows) setTimeout(() => reply(204), wait)
+      else reply(204)
     })
   }
 

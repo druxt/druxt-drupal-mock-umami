@@ -77,6 +77,7 @@ export function holdOnSwitch({ router, store, nextTick, doc, win, quiet = 250, m
 
   const letGo = (which = hold) => {
     if (!which || which !== hold) return
+    clearTimeout(which.timer)
     body.style.minHeight = which.minHeight
     body.style.overflowAnchor = ''
     hold = null
@@ -110,6 +111,8 @@ export function holdOnSwitch({ router, store, nextTick, doc, win, quiet = 250, m
       letGo(mine)
       return next(false)
     }
+    // Another guard can still stop the navigation, with no afterEach or onError.
+    mine.timer = setTimeout(() => letGo(mine), mine.until - performance.now())
     next()
   })
 

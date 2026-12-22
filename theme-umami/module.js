@@ -37,11 +37,15 @@ module.exports = function DruxtThemeUmamiModule() {
   // names to the same paths.
   options.components = options.components ?? true
   this.nuxt.hook('components:dirs', (dirs) => {
+    // The lowest level wins a name: the site's, the theme's, then Druxt's own.
+    for (const dir of dirs) {
+      if (slashes(String(dir.path)).includes('/druxt-blocks/')) dir.level = 3
+    }
     dirs.push(
       { path: r('components/druxt'), prefix: 'Druxt', level: 1 },
       { path: r('components/app'), prefix: 'App', pathPrefix: false, level: 1 },
-      // In place of Druxt's own component of the name, which is at level 0.
-      { path: r('overrides'), level: -1 }
+      // In place of druxt-blocks' component of the name.
+      { path: r('overrides'), level: 2 }
     )
   })
 
