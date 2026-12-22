@@ -486,7 +486,7 @@ describe('main', () => {
     args,
     env: {
       NODE_OPTIONS: expect.stringMatching(/(^| )--openssl-legacy-provider$/),
-      ...(url ? { DEMO_URL: url } : {}),
+      DEMO_URL: url ?? '',
     },
   })
 
@@ -551,6 +551,12 @@ describe('main', () => {
       ['running', { site: 'http://localhost:3000/' }],
       ['log', 'The demo is already running: open http://localhost:3000/'],
     ])
+  })
+
+  test('finds a demo already running on an IPv6 host', async () => {
+    const use = parts({ already: true })
+    await main(['dev', '-H', '::1'], use)
+    expect(use.calls[0]).toEqual(['running', { site: 'http://[::1]:3000/' }])
   })
 
   test('has no loading page for a build', async () => {

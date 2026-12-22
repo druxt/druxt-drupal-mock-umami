@@ -60,13 +60,15 @@ export const worthShowing = (html) =>
 
 /**
  * The address to open for a host and a port. One that listens on every
- * address opens as localhost.
+ * address opens as localhost, and an IPv6 address goes in brackets.
  *
  * @param {{ host: string, port: number }} site - Where the site is.
  * @returns {string} The address.
  */
-export const address = ({ host, port }) =>
-  `http://${/^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host}:${port}/`
+export const address = ({ host, port }) => {
+  const name = /^(0\.0\.0\.0|::)$/.test(host) ? 'localhost' : host
+  return `http://${name.includes(':') ? `[${name}]` : name}:${port}/`
+}
 
 /**
  * Finds a port on this machine that nothing is listening on.
