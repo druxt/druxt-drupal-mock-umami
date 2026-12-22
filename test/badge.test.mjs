@@ -1,4 +1,7 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 
 const require = createRequire(import.meta.url)
 const badgeModule = require('../scripts/badge.js')
@@ -56,8 +59,24 @@ describe("Nuxt's badge", () => {
   })
 
   test("finds Nuxt's own badge and the check it makes", () => {
-    const { env, showBanner } = badgeModule.nuxtCli()
-    expect(typeof showBanner).toBe('function')
-    expect(typeof env.isMinimal).toBe('boolean')
+    // A stand-in install: the tests run without the site's own packages.
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'badge-')))
+    const write = (file, text) => {
+      mkdirSync(dirname(join(root, file)), { recursive: true })
+      writeFileSync(join(root, file), text)
+    }
+    write('node_modules/nuxt/package.json', '{}')
+    write('node_modules/@nuxt/cli/package.json', '{}')
+    write('node_modules/@nuxt/cli/dist/cli-banner.js', "exports.showBanner = () => 'shown'")
+    // The copy Nuxt's command uses, where there is more than one.
+    write('node_modules/@nuxt/cli/node_modules/std-env/index.js', 'exports.isMinimal = true')
+    write('node_modules/std-env/index.js', 'exports.isMinimal = false')
+    try {
+      const { env, showBanner } = badgeModule.nuxtCli(join(root, 'scripts/badge.js'))
+      expect(showBanner()).toBe('shown')
+      expect(env.isMinimal).toBe(true)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })

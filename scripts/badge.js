@@ -4,10 +4,11 @@ const { createRequire } = require('module')
  * Nuxt's badge, and the check it makes before it shows it: nothing but a plain
  * line in CI. Both are Nuxt's own files, found from the installed `nuxt`.
  *
+ * @param {string} [from] - The file to find `nuxt` from.
  * @returns {{ showBanner: Function, env: { isMinimal: boolean } }} The two.
  */
-const nuxtCli = () => {
-  const fromNuxt = createRequire(require.resolve('nuxt/package.json'))
+const nuxtCli = (from = __filename) => {
+  const fromNuxt = createRequire(createRequire(from).resolve('nuxt/package.json'))
   const fromCli = createRequire(fromNuxt.resolve('@nuxt/cli/package.json'))
   return { ...fromCli('./dist/cli-banner.js'), env: fromCli('std-env') }
 }
