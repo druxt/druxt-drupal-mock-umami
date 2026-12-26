@@ -28,6 +28,6 @@
   },
   "peerDependencies": {
     "druxt-site": "^0.15.0 || ^0.16.0-0",
-    "nuxt": "^2.15.0"
+    "nuxt": "^2.18.1"
   }
 }
