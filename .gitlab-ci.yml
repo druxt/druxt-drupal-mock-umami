@@ -171,7 +171,7 @@ lint:attribution:
 
 lint:json:
   stage: lint
-  image: python:3.12-slim
+  image: python:3.15-slim
   interruptible: true
   script:
     - section_start "json" "Validating JSON"
@@ -187,7 +187,7 @@ lint:json:
 
 lint:shell:
   stage: lint
-  image: koalaman/shellcheck-alpine:v0.10.0
+  image: koalaman/shellcheck-alpine:v0.12.0
   interruptible: true
   before_script: []
   script:
@@ -197,7 +197,7 @@ lint:shell:
 # workflow too, which nothing on the GitHub side lints before a push.
 lint:yaml:
   stage: lint
-  image: python:3.12-slim
+  image: python:3.15-slim
   interruptible: true
   variables:
     ACTIONLINT_VERSION: '1.7.12'
@@ -228,7 +228,7 @@ lint:yaml:
 
 secret-detection:
   stage: lint
-  image: alpine:3.21
+  image: alpine:3.25
   interruptible: true
   dependencies: []
   variables:
